@@ -362,7 +362,19 @@ fn new_tab(app_handle: AppHandle, state: State<'_, Mutex<TabState>>) {
     });
 
     let tabs_clone = st.tabs.clone();
+    // Save session before releasing the lock
+    let session_tabs: Vec<SessionTab> = st.tabs.iter().map(|t| SessionTab {
+        url: t.url.clone(),
+        title: t.title.clone(),
+    }).collect();
+    let active_idx = st.tabs.iter().position(|t| t.is_active).unwrap_or(0);
     drop(st);
+
+    // Persist session to disk
+    if let Some(storage) = app_handle.try_state::<Mutex<MikuStorage>>() {
+        let mut storage = storage.lock().unwrap();
+        storage.save_session(&session_tabs, active_idx);
+    }
 
     for s in slots_to_hide {
         if let Some(w) = app_handle.get_webview(&slot_label(s)) {
@@ -410,7 +422,19 @@ fn switch_tab(id: String, app_handle: AppHandle, state: State<'_, Mutex<TabState
     }
 
     let tabs_clone = st.tabs.clone();
+    // Save session before releasing the lock
+    let session_tabs: Vec<SessionTab> = st.tabs.iter().map(|t| SessionTab {
+        url: t.url.clone(),
+        title: t.title.clone(),
+    }).collect();
+    let active_idx = st.tabs.iter().position(|t| t.is_active).unwrap_or(0);
     drop(st);
+
+    // Persist session to disk
+    if let Some(storage) = app_handle.try_state::<Mutex<MikuStorage>>() {
+        let mut storage = storage.lock().unwrap();
+        storage.save_session(&session_tabs, active_idx);
+    }
 
     for s in slots_to_hide {
         if let Some(w) = app_handle.get_webview(&slot_label(s)) {
@@ -433,14 +457,13 @@ fn switch_tab(id: String, app_handle: AppHandle, state: State<'_, Mutex<TabState
 fn close_tab(id: String, app_handle: AppHandle, state: State<'_, Mutex<TabState>>) {
     let mut st = state.lock().unwrap();
 
-    // Closing last tab exits cleanly
+    // If closing the last tab, open a fresh new tab instead of exiting the app
     if st.tabs.len() <= 1 {
         drop(st);
-        if let Some(w) = app_handle.get_window("main") {
-            let _ = w.close();
+        if let Some(storage) = app_handle.try_state::<Mutex<MikuStorage>>() {
+            new_tab(app_handle, state, storage);
         }
-        app_handle.cleanup_before_exit();
-        std::process::exit(0);
+        return;
     }
 
     let pos = match st.tabs.iter().position(|t| t.id == id) {
@@ -463,7 +486,19 @@ fn close_tab(id: String, app_handle: AppHandle, state: State<'_, Mutex<TabState>
     }
 
     let tabs_clone = st.tabs.clone();
+    // Save session before releasing the lock
+    let session_tabs: Vec<SessionTab> = st.tabs.iter().map(|t| SessionTab {
+        url: t.url.clone(),
+        title: t.title.clone(),
+    }).collect();
+    let active_idx = st.tabs.iter().position(|t| t.is_active).unwrap_or(0);
     drop(st);
+
+    // Persist session to disk
+    if let Some(storage) = app_handle.try_state::<Mutex<MikuStorage>>() {
+        let mut storage = storage.lock().unwrap();
+        storage.save_session(&session_tabs, active_idx);
+    }
 
     if let Some(w) = app_handle.get_webview(&slot_label(freed_slot)) {
         let _ = w.hide();
@@ -572,11 +607,14 @@ fn open_extensions_tab(app_handle: AppHandle, state: State<'_, Mutex<TabState>>)
 // --- Navigation ---
 
 #[tauri::command]
-fn navigate(app_handle: AppHandle, state: State<'_, Mutex<TabState>>, url: String) {
+fn navigate(app_handle: AppHandle, state: State<'_, Mutex<TabState>>, storage: State<'_, Mutex<MikuStorage>>, url: String) {
     let mut st = state.lock().unwrap();
     if let Some(slot) = get_active_slot(&st) {
         let is_home = url == "miku://newtab" || url == "about:blank" || url == "about:newtab" || url.ends_with("index.html");
         let is_ext = url == "miku://extensions" || url == "miku:extensions" || url == "about:extensions" || url == "chrome://extensions" || url.ends_with("extensions.html");
+
+        let recordable = !is_home && !is_ext;
+        let visit_title: Option<String> = None;
 
         for tab in st.tabs.iter_mut() {
             if tab.slot == slot {
@@ -594,6 +632,15 @@ fn navigate(app_handle: AppHandle, state: State<'_, Mutex<TabState>>, url: Strin
         }
         let tabs = st.tabs.clone();
         drop(st);
+
+        // Record the visit in persistent history
+        if recordable {
+            if let Some(storage) = app_handle.try_state::<Mutex<MikuStorage>>() {
+                let mut storage = storage.lock().unwrap();
+                storage.record_visit(&url, &url);
+            }
+        }
+
         let _ = app_handle.emit("tabs-updated", tabs.clone());
         let _ = app_handle.emit_to("ui", "tabs-updated", tabs);
 
@@ -663,29 +710,41 @@ fn emit_url_changed(webview: tauri::Webview, app_handle: AppHandle, state: State
 }
 
 #[tauri::command]
-fn updateactivetab(app_handle: AppHandle, state: State<'_, Mutex<TabState>>, url: Option<String>, title: Option<String>) {
+fn updateactivetab(app_handle: AppHandle, state: State<'_, Mutex<TabState>>, storage: State<'_, Mutex<MikuStorage>>, url: Option<String>, title: Option<String>) {
     let mut st = state.lock().unwrap();
     let mut changed = false;
+    let mut visit_url: Option<String> = None;
+    let mut visit_title: Option<String> = None;
     for tab in st.tabs.iter_mut() {
         if tab.is_active {
             if let Some(u) = &url {
                 if !u.is_empty() && tab.url != *u {
                     tab.url = u.clone();
                     changed = true;
+                    visit_url = Some(u.clone());
                 }
             }
             if let Some(t) = &title {
                 if !t.is_empty() && t != "Yeni Sekme" && tab.title != *t {
                     tab.title = t.clone();
                     changed = true;
+                    visit_title = Some(t.clone());
                 }
             }
             break;
         }
     }
+    drop(st);
+    // Record the visit in persistent history
+    if let Some(u) = visit_url {
+        let t = visit_title.unwrap_or_default();
+        if let Some(storage) = app_handle.try_state::<Mutex<MikuStorage>>() {
+            let mut storage = storage.lock().unwrap();
+            storage.record_visit(&u, &t);
+        }
+    }
     if changed {
         let tabs = st.tabs.clone();
-        drop(st);
         let _ = app_handle.emit("tabs-updated", tabs.clone());
         let _ = app_handle.emit_to("ui", "tabs-updated", tabs);
     }
@@ -742,7 +801,9 @@ fn toggle_fullscreen(app_handle: AppHandle, state: State<'_, Mutex<TabState>>, f
 // --- Global Shortcut & WebMessage IPC Dispatcher ---
 fn do_new_tab(app_handle: &AppHandle) {
     if let Some(state) = app_handle.try_state::<Mutex<TabState>>() {
-        new_tab(app_handle.clone(), state);
+        if let Some(storage) = app_handle.try_state::<Mutex<MikuStorage>>() {
+            new_tab(app_handle.clone(), state, storage);
+        }
     }
 }
 
@@ -805,7 +866,9 @@ fn do_focus_address_bar(app_handle: &AppHandle) {
 
 fn do_update_active_tab(app_handle: &AppHandle, url: Option<String>, title: Option<String>) {
     if let Some(state) = app_handle.try_state::<Mutex<TabState>>() {
-        updateactivetab(app_handle.clone(), state, url, title);
+        if let Some(storage) = app_handle.try_state::<Mutex<MikuStorage>>() {
+            updateactivetab(app_handle.clone(), state, storage, url, title);
+        }
     }
 }
 
@@ -1173,6 +1236,14 @@ pub fn run() {
             set_zoom_level,
             toggle_fullscreen_action,
             print_active_page,
+            // --- History & Bookmarks ---
+            record_visit,
+            get_history,
+            delete_history_item,
+            clear_history,
+            get_bookmarks,
+            toggle_bookmark,
+            delete_bookmark,
         ])
         .setup(|app| {
             let main_window = WindowBuilder::new(app, "main")
@@ -1191,6 +1262,27 @@ pub fn run() {
                 unsafe {
                     let brush = CreateSolidBrush(COLORREF(0x00171412));
                     let _ = SetClassLongPtrW(hwnd, GCLP_HBRBACKGROUND, brush.0 as isize);
+                }
+            }
+
+            // Initialize persistent storage (history, bookmarks, session)
+            let data_dir = app
+                .path_resolver()
+                .app_data_dir()
+                .unwrap_or_else(|| std::env::temp_dir().join("miku-browser"));
+            app.manage(Mutex::new(MikuStorage::with_dir(data_dir.clone())));
+
+            // Restore previous session if available
+            if let Some(storage) = app.try_state::<Mutex<MikuStorage>>() {
+                let storage = storage.lock().unwrap();
+                if let Some(session) = storage.load_session() {
+                    for (i, tab) in session.tabs.iter().enumerate() {
+                        if i >= MAX_TABS {
+                            break;
+                        }
+                        let _ = create_slot_webview(app.handle(), &main_window, i, &tab.url);
+                    }
+                    let _ = app.handle().emit("session-restored", session);
                 }
             }
 

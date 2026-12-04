@@ -9,7 +9,7 @@
   "app": {
     "withGlobalTauri": true,
     "security": {
-      "csp": null
+      "csp": "default-src 'self' tauri://localhost; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https: tauri://localhost; frame-src 'self' https: tauri://localhost;"
     }
   },
   "bundle": {

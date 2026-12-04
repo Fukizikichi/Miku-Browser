@@ -12,6 +12,8 @@ Hatsune Miku temalı, **Tauri v2** ve **Microsoft WebView2** altyapısı üzerin
 - **Çoklu Sekme Yönetimi:** Aynı anda 20 sekmeye kadar hızlı geçişli sekme slot mimarisi, fare tekerleğiyle sekme kaydırma ve anlık URL/başlık senkronizasyonu.
 - **Miku Kalp Açılır Menüsü:** Web sayfalarının ve tam ekran video oynatıcılarının üzerinde katman çakışması olmadan açılan bağımsız popup menü.
 - **Miku Shield Koruma Motoru:** Bilinen reklam ve takipçi alan adlarını gezinti sırasında engelleyen yerel filtre motoru (`miku_shield.rs`).
+- **Geçmiş & Yer İmleri:** `miku://history` ve `miku://bookmarks` sayfalarıyla geçmiş kaydı, silme, temizleme ve yer imi ekleme/çıkarma/silme işlemleri (Rust tarafında komut kaydı ile tam işlevseldir).
+- **Oturum Geri Yükleme:** Kullanıcı tarayıcıyı kapatıp yeniden açtığında açık sekmeler geri yüklenir (`miku_storage.rs` ile kalıcı session).
 - **Çoklu Eklenti & Tema Sistemi (`miku://extensions`):**
   - **WebExtensions:** WebView2 profil API'si (`ICoreWebView2Profile7`) üzerinden yerel Chromium/Chrome eklenti klasörü yükleme ve yönetme.
   - **Miku Temaları (`.css`):** Siteler için özel CSS tema desteği (ör. *Miku Cyber Dark*, *Anime Pastel Glow*).
@@ -78,11 +80,12 @@ Miku Browser/
 
 ## 🗺️ Planlanan Geliştirmeler (Roadmap)
 
-- [ ] Geçmiş (`miku://history`) ve Yer İmleri (`miku://bookmarks`) sayfaları
+- [x] Geçmiş (`miku://history`) ve Yer İmleri (`miku://bookmarks`) sayfaları
 - [ ] Bağımsız yeni pencere (`Ctrl+N`) ve Gizli Pencere (`Ctrl+Shift+N`) oturumu
 - [ ] PowerShell bağımlılığı yerine `tauri-plugin-dialog` ile yerel klasör seçici
 - [ ] Miku Shield için dinamik filtre listesi desteği ve site bazlı aç/kapa anahtarı
-- [ ] Ayarlar sayfası (`miku://settings`) ve kalıcı sekme oturumu (Session Restore)
+- [x] kalıcı sekme oturumu (Session Restore)
+- [ ] Ayarlar sayfası (`miku://settings`)
 
 ---
 

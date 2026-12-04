@@ -30,3 +30,15 @@ src-tauri/ublock/
 *.njsproj
 *.sln
 *.sw?
+
+# Environment & secrets
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.crt
+id_rsa
+id_ed25519
+secrets.*
+config/local.*
