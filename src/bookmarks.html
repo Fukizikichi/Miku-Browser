@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="tr" style="background-color: #121417;">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#121417" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Yer İmleri - Miku Browser</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --miku-cyan: #39C5BB;
+        --miku-cyan-hover: #4ae0d5;
+        --miku-cyan-dim: rgba(57, 197, 187, 0.14);
+        --miku-bg: #121417;
+        --miku-bg-deep: #0f1115;
+        --miku-card-bg: rgba(22, 25, 31, 0.78);
+        --miku-card-hover: rgba(30, 35, 44, 0.92);
+        --miku-card-border: rgba(255, 255, 255, 0.08);
+        --miku-card-border-hover: rgba(57, 197, 187, 0.4);
+        --miku-text: #f0f4f8;
+        --miku-text-dim: #8e99a8;
+        --miku-danger: #ff5c72;
+        --miku-danger-dim: rgba(255, 92, 114, 0.14);
+      }
+
+      *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html, body {
+        background-color: #121417 !important;
+      }
+
+      body {
+        font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        background-color: var(--miku-bg);
+        color: var(--miku-text);
+        min-height: 100vh;
+        padding: 32px 24px 72px;
+        background-image:
+          radial-gradient(circle at 12% 8%, rgba(57, 197, 187, 0.08) 0%, transparent 42%),
+          radial-gradient(circle at 88% 92%, rgba(233, 30, 99, 0.04) 0%, transparent 42%);
+        background-attachment: fixed;
+      }
+
+      /* Custom Dark Scrollbar */
+      ::-webkit-scrollbar { width: 8px; height: 8px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
+      ::-webkit-scrollbar-thumb:hover { background: rgba(57, 197, 187, 0.45); }
+
+      .container {
+        max-width: 1000px;
+        margin: 0 auto;
+      }
+
+      /* Header */
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 18px;
+        padding: 20px 24px;
+        background: var(--miku-card-bg);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid var(--miku-card-border);
+        border-radius: 18px;
+        box-shadow: 0 10px 32px rgba(0, 0, 0, 0.28);
+      }
+
+      .header-info {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .header-icon-badge {
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+        background: var(--miku-cyan-dim);
+        border: 1px solid rgba(57, 197, 187, 0.28);
+        color: var(--miku-cyan);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        box-shadow: 0 4px 18px rgba(57, 197, 187, 0.15);
+      }
+
+      .header-title-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .header-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: #ffffff;
+        letter-spacing: -0.4px;
+      }
+
+      .count-pill {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--miku-cyan);
+        background: var(--miku-cyan-dim);
+        border: 1px solid rgba(57, 197, 187, 0.25);
+        padding: 2px 10px;
+        border-radius: 999px;
+      }
+
+      .header-desc {
+        font-size: 13px;
+        color: var(--miku-text-dim);
+        margin-top: 3px;
+      }
+
+      .header-controls {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        flex: 1;
+        justify-content: flex-end;
+      }
+
+      /* Search Input */
+      .search-wrap {
+        position: relative;
+        min-width: 240px;
+        flex: 1;
+        max-width: 340px;
+      }
+
+      .search-icon {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--miku-text-dim);
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+      }
+
+      .search-input,
+      .field-input {
+        width: 100%;
+        background: rgba(15, 17, 21, 0.78);
+        border: 1px solid var(--miku-card-border);
+        border-radius: 11px;
+        padding: 10px 14px;
+        color: #ffffff;
+        font-size: 13.5px;
+        font-family: inherit;
+        outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      }
+
+      .search-input {
+        padding-left: 38px;
+        padding-right: 34px;
+      }
+
+      .search-input::placeholder,
+      .field-input::placeholder {
+        color: rgba(142, 153, 168, 0.72);
+      }
+
+      .search-input:focus,
+      .field-input:focus {
+        border-color: var(--miku-cyan);
+        background: rgba(15, 17, 21, 0.96);
+        box-shadow: 0 0 0 3px rgba(57, 197, 187, 0.14);
+      }
+
+      .search-clear {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        border: none;
+        background: transparent;
+        color: var(--miku-text-dim);
+        cursor: pointer;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+      }
+
+      .search-clear.visible {
+        display: flex;
+      }
+
+      .search-clear:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+      }
+
+      /* Buttons */
+      button {
+        font-family: inherit;
+        cursor: pointer;
+        border: none;
+        outline: none;
+        transition: all 0.18s ease;
+      }
+
+      .btn-primary {
+        background: var(--miku-cyan);
+        color: #0d1117;
+        font-weight: 600;
+        font-size: 13px;
+        padding: 10px 16px;
+        border-radius: 11px;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        white-space: nowrap;
+        box-shadow: 0 4px 16px rgba(57, 197, 187, 0.25);
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background: var(--miku-cyan-hover);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(57, 197, 187, 0.35);
+      }
+
+      .btn-primary:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      .btn-secondary {
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--miku-text);
+        border: 1px solid var(--miku-card-border);
+        font-weight: 500;
+        font-size: 13px;
+        padding: 10px 15px;
+        border-radius: 11px;
+      }
+
+      .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.12);
+      }
+
+      /* Quick-Add Bar */
+      .quick-add-bar {
+        display: none;
+        margin-bottom: 20px;
+        padding: 18px 20px;
+        background: var(--miku-card-bg);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid rgba(57, 197, 187, 0.28);
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+      }
+
+      .quick-add-bar.open {
+        display: block;
+      }
+
+      .quick-add-form {
+        display: grid;
+        grid-template-columns: minmax(180px, 1fr) minmax(240px, 1.5fr) auto;
+        gap: 12px;
+        align-items: end;
+      }
+
+      .field-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .field-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--miku-text-dim);
+      }
+
+      .quick-add-actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      .form-error {
+        margin-top: 10px;
+        font-size: 12.5px;
+        color: #ff8a9a;
+        display: none;
+      }
+
+      .form-error.visible {
+        display: block;
+      }
+
+      /* Bookmarks Grid */
+      .bookmarks-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+        gap: 14px;
+      }
+
+      .bookmark-card {
+        background: var(--miku-card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--miku-card-border);
+        border-radius: 15px;
+        padding: 16px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        cursor: pointer;
+        transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+      }
+
+      .bookmark-card:hover {
+        background: var(--miku-card-hover);
+        border-color: var(--miku-card-border-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
+      }
+
+      .bookmark-top {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .favicon-box {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        color: var(--miku-cyan);
+        overflow: hidden;
+      }
+
+      .favicon-img {
+        width: 20px;
+        height: 20px;
+        object-fit: contain;
+        border-radius: 4px;
+      }
+
+      .bookmark-meta {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .bookmark-title {
+        font-size: 14.5px;
+        font-weight: 600;
+        color: #ffffff;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-bottom: 3px;
+      }
+
+      .bookmark-card:hover .bookmark-title {
+        color: var(--miku-cyan);
+      }
+
+      .bookmark-url {
+        font-size: 12px;
+        color: var(--miku-text-dim);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .bookmark-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.055);
+      }
+
+      .bookmark-date {
+        font-size: 11.5px;
+        color: var(--miku-text-dim);
+      }
+
+      .bookmark-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .icon-btn {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.045);
+        border: 1px solid transparent;
+        color: var(--miku-text-dim);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+      }
+
+      .icon-btn:hover {
+        background: var(--miku-cyan-dim);
+        border-color: rgba(57, 197, 187, 0.32);
+        color: var(--miku-cyan);
+      }
+
+      .icon-btn.delete:hover {
+        background: var(--miku-danger-dim);
+        border-color: rgba(255, 92, 114, 0.35);
+        color: #ff8091;
+      }
+
+      /* Empty State */
+      .empty-state {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 64px 24px;
+        background: var(--miku-card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px dashed var(--miku-card-border);
+        border-radius: 18px;
+      }
+
+      .empty-icon {
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 14px;
+        border-radius: 16px;
+        background: var(--miku-cyan-dim);
+        color: var(--miku-cyan);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .empty-title {
+        font-size: 17px;
+        font-weight: 600;
+        color: #ffffff;
+        margin-bottom: 6px;
+      }
+
+      .empty-desc {
+        font-size: 13.5px;
+        color: var(--miku-text-dim);
+        max-width: 440px;
+        margin: 0 auto 18px;
+        line-height: 1.5;
+      }
+
+      /* Status Toast */
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        background: rgba(22, 25, 31, 0.95);
+        border: 1px solid rgba(57, 197, 187, 0.35);
+        color: #f0f4f8;
+        padding: 11px 16px;
+        border-radius: 12px;
+        font-size: 13px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        backdrop-filter: blur(12px);
+        opacity: 0;
+        transform: translateY(10px);
+        pointer-events: none;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+        z-index: 120;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .toast.error {
+        border-color: rgba(255, 92, 114, 0.5);
+        color: #ff9aa8;
+      }
+
+      @media (max-width: 760px) {
+        .quick-add-form {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 640px) {
+        body { padding: 18px 14px 56px; }
+        .header { padding: 16px; }
+        .header-controls { width: 100%; justify-content: stretch; }
+        .search-wrap { max-width: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header class="header">
+        <div class="header-info">
+          <div class="header-icon-badge" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+          </div>
+          <div>
+            <div class="header-title-row">
+              <h1 class="header-title">Yer İmleri</h1>
+              <span id="bookmarksCount" class="count-pill">0</span>
+            </div>
+            <p class="header-desc">Kaydettiğiniz favori sayfalara hızlıca erişin</p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </span>
+            <input
+              id="searchBookmarks"
+              type="text"
+              class="search-input"
+              placeholder="Yer imlerinde ara..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button id="btnClearSearch" class="search-clear" type="button" title="Aramayı Temizle" aria-label="Aramayı Temizle">✕</button>
+          </div>
+
+          <button id="btnToggleAdd" class="btn-primary" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Yer İmi Ekle</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Quick-Add Bookmark Bar -->
+      <section id="quickAddBar" class="quick-add-bar" aria-label="Yeni Yer İmi Ekle">
+        <form id="addBookmarkForm" class="quick-add-form" novalidate>
+          <div class="field-group">
+            <label for="bookmarkTitleInput" class="field-label">Başlık</label>
+            <input
+              id="bookmarkTitleInput"
+              type="text"
+              class="field-input"
+              placeholder="Örn: Miku Wiki"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="bookmarkUrlInput" class="field-label">URL</label>
+            <input
+              id="bookmarkUrlInput"
+              type="url"
+              class="field-input"
+              placeholder="https://ornek.com"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+
+          <div class="quick-add-actions">
+            <button id="btnSaveBookmark" class="btn-primary" type="submit">Kaydet</button>
+            <button id="btnCancelAdd" class="btn-secondary" type="button">İptal</button>
+          </div>
+        </form>
+        <p id="addFormError" class="form-error" role="alert"></p>
+      </section>
+
+      <main id="bookmarksGrid" class="bookmarks-grid" aria-live="polite"></main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      const { invoke } = window.__TAURI__ && window.__TAURI__.core
+        ? window.__TAURI__.core
+        : { invoke: async () => [] };
+
+      let _bookmarks = [];
+      let _searchQuery = '';
+      let _toastTimer = null;
+
+      const bookmarksGrid = document.getElementById('bookmarksGrid');
+      const bookmarksCount = document.getElementById('bookmarksCount');
+      const searchInput = document.getElementById('searchBookmarks');
+      const btnClearSearch = document.getElementById('btnClearSearch');
+      const btnToggleAdd = document.getElementById('btnToggleAdd');
+      const quickAddBar = document.getElementById('quickAddBar');
+      const addBookmarkForm = document.getElementById('addBookmarkForm');
+      const bookmarkTitleInput = document.getElementById('bookmarkTitleInput');
+      const bookmarkUrlInput = document.getElementById('bookmarkUrlInput');
+      const btnSaveBookmark = document.getElementById('btnSaveBookmark');
+      const btnCancelAdd = document.getElementById('btnCancelAdd');
+      const addFormError = document.getElementById('addFormError');
+      const toastEl = document.getElementById('toast');
+
+      function showToast(message, isError = false) {
+        if (!toastEl) return;
+        toastEl.textContent = message;
+        toastEl.classList.toggle('error', isError);
+        toastEl.classList.add('show');
+        clearTimeout(_toastTimer);
+        _toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 2800);
+      }
+
+      function isSafeHttpUrl(rawUrl) {
+        if (typeof rawUrl !== 'string') return false;
+        const trimmed = rawUrl.trim();
+        const lower = trimmed.toLowerCase();
+        if (!lower.startsWith('http://') && !lower.startsWith('https://')) {
+          return false;
+        }
+        try {
+          const parsed = new URL(trimmed);
+          return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+        } catch {
+          return false;
+        }
+      }
+
+      function getFaviconUrl(rawUrl) {
+        if (!isSafeHttpUrl(rawUrl)) return '';
+        try {
+          const parsed = new URL(rawUrl.trim());
+          return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(parsed.hostname)}&sz=32`;
+        } catch {
+          return '';
+        }
+      }
+
+      function createSvgElement(viewBox, width, height, builders) {
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('viewBox', viewBox);
+        svg.setAttribute('width', String(width));
+        svg.setAttribute('height', String(height));
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+        for (const [tag, attrs] of builders) {
+          const el = document.createElementNS(svgNS, tag);
+          for (const [k, v] of Object.entries(attrs)) {
+            el.setAttribute(k, v);
+          }
+          svg.appendChild(el);
+        }
+        return svg;
+      }
+
+      function createStarIcon(size = 18) {
+        return createSvgElement('0 0 24 24', size, size, [
+          ['polygon', { points: '12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2' }]
+        ]);
+      }
+
+      function createNewTabIcon() {
+        return createSvgElement('0 0 24 24', 14, 14, [
+          ['path', { d: 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6' }],
+          ['polyline', { points: '15 3 21 3 21 9' }],
+          ['line', { x1: '10', y1: '14', x2: '21', y2: '3' }]
+        ]);
+      }
+
+      function formatDateTr(timestampMs) {
+        const ms = Number(timestampMs);
+        if (!Number.isFinite(ms) || ms <= 0) return '';
+        return new Intl.DateTimeFormat('tr-TR', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric'
+        }).format(new Date(ms));
+      }
+
+      async function navigateCurrentTab(rawUrl) {
+        if (!isSafeHttpUrl(rawUrl)) {
+          showToast('Yalnızca http:// ve https:// bağlantıları açılabilir.', true);
+          return;
+        }
+        try {
+          await invoke('navigate', { url: rawUrl.trim() });
+        } catch (err) {
+          console.error('Yer imi açılamadı:', err);
+          showToast('Sayfa açılırken bir hata oluştu.', true);
+        }
+      }
+
+      async function openInNewTab(rawUrl) {
+        if (!isSafeHttpUrl(rawUrl)) {
+          showToast('Yalnızca http:// ve https:// bağlantıları yeni sekmede açılabilir.', true);
+          return;
+        }
+        try {
+          await invoke('open_url_new_tab', { url: rawUrl.trim() });
+        } catch (err) {
+          console.error('Yeni sekmede açılamadı:', err);
+          showToast('Yeni sekme açılırken bir hata oluştu.', true);
+        }
+      }
+
+      async function deleteBookmark(id) {
+        try {
+          const res = await invoke('delete_bookmark', { id });
+          if (Array.isArray(res)) {
+            _bookmarks = res;
+          } else {
+            _bookmarks = _bookmarks.filter(item => item.id !== id);
+          }
+          renderBookmarks();
+          showToast('Yer imi kaldırıldı.');
+        } catch (err) {
+          console.error('Yer imi silinemedi:', err);
+          showToast('Yer imi silinirken bir hata oluştu.', true);
+        }
+      }
+
+      function openQuickAdd() {
+        quickAddBar.classList.add('open');
+        addFormError.textContent = '';
+        addFormError.classList.remove('visible');
+        bookmarkTitleInput.focus();
+      }
+
+      function closeQuickAdd() {
+        quickAddBar.classList.remove('open');
+        addBookmarkForm.reset();
+        addFormError.textContent = '';
+        addFormError.classList.remove('visible');
+      }
+
+      function showFormError(message) {
+        addFormError.textContent = message;
+        addFormError.classList.add('visible');
+      }
+
+      function renderEmptyState(isSearchEmpty) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+
+        const iconWrap = document.createElement('div');
+        iconWrap.className = 'empty-icon';
+        iconWrap.appendChild(createStarIcon(26));
+
+        const title = document.createElement('h2');
+        title.className = 'empty-title';
+        title.textContent = isSearchEmpty ? 'Sonuç Bulunamadı' : 'Henüz Yer İmi Eklenmedi';
+
+        const desc = document.createElement('p');
+        desc.className = 'empty-desc';
+        desc.textContent = isSearchEmpty
+          ? 'Arama kriterinizle eşleşen bir yer imi bulunamadı.'
+          : 'Sık ziyaret ettiğiniz siteleri kaydedin veya yukarıdaki "Yer İmi Ekle" butonunu kullanın.';
+
+        const actionBtn = document.createElement('button');
+        actionBtn.type = 'button';
+        actionBtn.className = 'btn-primary';
+        if (isSearchEmpty) {
+          actionBtn.textContent = 'Aramayı Temizle';
+          actionBtn.addEventListener('click', () => {
+            _searchQuery = '';
+            searchInput.value = '';
+            btnClearSearch.classList.remove('visible');
+            renderBookmarks();
+            searchInput.focus();
+          });
+        } else {
+          actionBtn.textContent = 'İlk Yer İmini Ekle';
+          actionBtn.addEventListener('click', openQuickAdd);
+        }
+
+        empty.appendChild(iconWrap);
+        empty.appendChild(title);
+        empty.appendChild(desc);
+        empty.appendChild(actionBtn);
+        bookmarksGrid.appendChild(empty);
+      }
+
+      function buildBookmarkCard(entry) {
+        const card = document.createElement('article');
+        card.className = 'bookmark-card';
+        card.tabIndex = 0;
+        card.setAttribute('role', 'button');
+
+        const safeUrl = typeof entry.url === 'string' ? entry.url : '';
+        const safeTitle = typeof entry.title === 'string' && entry.title.trim()
+          ? entry.title.trim()
+          : safeUrl || 'Adsız Yer İmi';
+
+        card.addEventListener('click', () => navigateCurrentTab(safeUrl));
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            navigateCurrentTab(safeUrl);
+          }
+        });
+
+        const top = document.createElement('div');
+        top.className = 'bookmark-top';
+
+        const faviconBox = document.createElement('div');
+        faviconBox.className = 'favicon-box';
+        const favUrl = getFaviconUrl(safeUrl);
+        if (favUrl) {
+          const img = document.createElement('img');
+          img.className = 'favicon-img';
+          img.src = favUrl;
+          img.alt = '';
+          img.loading = 'lazy';
+          img.addEventListener('error', () => {
+            faviconBox.textContent = '';
+            faviconBox.appendChild(createStarIcon(18));
+          });
+          faviconBox.appendChild(img);
+        } else {
+          faviconBox.appendChild(createStarIcon(18));
+        }
+
+        const meta = document.createElement('div');
+        meta.className = 'bookmark-meta';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'bookmark-title';
+        titleEl.textContent = safeTitle;
+        titleEl.title = safeTitle;
+
+        const urlEl = document.createElement('div');
+        urlEl.className = 'bookmark-url';
+        urlEl.textContent = safeUrl;
+        urlEl.title = safeUrl;
+
+        meta.appendChild(titleEl);
+        meta.appendChild(urlEl);
+
+        top.appendChild(faviconBox);
+        top.appendChild(meta);
+
+        const footer = document.createElement('div');
+        footer.className = 'bookmark-footer';
+
+        const dateEl = document.createElement('span');
+        dateEl.className = 'bookmark-date';
+        dateEl.textContent = formatDateTr(entry.created_at);
+
+        const actions = document.createElement('div');
+        actions.className = 'bookmark-actions';
+
+        const btnNewTab = document.createElement('button');
+        btnNewTab.type = 'button';
+        btnNewTab.className = 'icon-btn';
+        btnNewTab.title = 'Yeni Sekmede Aç';
+        btnNewTab.setAttribute('aria-label', 'Yeni Sekmede Aç');
+        btnNewTab.appendChild(createNewTabIcon());
+        btnNewTab.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openInNewTab(safeUrl);
+        });
+
+        const btnDelete = document.createElement('button');
+        btnDelete.type = 'button';
+        btnDelete.className = 'icon-btn delete';
+        btnDelete.title = 'Yer İmini Kaldır';
+        btnDelete.setAttribute('aria-label', 'Yer İmini Kaldır');
+        btnDelete.textContent = '✕';
+        btnDelete.addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteBookmark(entry.id);
+        });
+
+        actions.appendChild(btnNewTab);
+        actions.appendChild(btnDelete);
+
+        footer.appendChild(dateEl);
+        footer.appendChild(actions);
+
+        card.appendChild(top);
+        card.appendChild(footer);
+
+        return card;
+      }
+
+      function renderBookmarks() {
+        bookmarksGrid.textContent = '';
+
+        const sorted = [..._bookmarks].sort((a, b) => (Number(b.created_at) || 0) - (Number(a.created_at) || 0));
+        bookmarksCount.textContent = String(sorted.length);
+
+        const query = _searchQuery.toLowerCase();
+        const filtered = query
+          ? sorted.filter((entry) => {
+              const title = (entry.title || '').toLowerCase();
+              const url = (entry.url || '').toLowerCase();
+              return title.includes(query) || url.includes(query);
+            })
+          : sorted;
+
+        if (filtered.length === 0) {
+          renderEmptyState(sorted.length > 0 && query.length > 0);
+          return;
+        }
+
+        for (const entry of filtered) {
+          bookmarksGrid.appendChild(buildBookmarkCard(entry));
+        }
+      }
+
+      async function loadBookmarks() {
+        try {
+          const res = await invoke('get_bookmarks');
+          _bookmarks = Array.isArray(res) ? res : [];
+          renderBookmarks();
+        } catch (err) {
+          console.error('Yer imleri alınamadı:', err);
+          _bookmarks = [];
+          renderBookmarks();
+          showToast('Yer imleri yüklenirken bir hata oluştu.', true);
+        }
+      }
+
+      addBookmarkForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        addFormError.classList.remove('visible');
+
+        const url = bookmarkUrlInput.value.trim();
+        if (!isSafeHttpUrl(url)) {
+          showFormError('Lütfen http:// veya https:// ile başlayan geçerli bir URL girin.');
+          bookmarkUrlInput.focus();
+          return;
+        }
+
+        const duplicate = _bookmarks.some(
+          (item) => typeof item.url === 'string' && item.url.trim().toLowerCase() === url.toLowerCase()
+        );
+        if (duplicate) {
+          showFormError('Bu URL zaten yer imlerinizde kayıtlı.');
+          return;
+        }
+
+        let title = bookmarkTitleInput.value.trim();
+        if (!title) {
+          try {
+            title = new URL(url).hostname;
+          } catch {
+            title = url;
+          }
+        }
+
+        btnSaveBookmark.disabled = true;
+        try {
+          await invoke('toggle_bookmark', { url, title });
+          await loadBookmarks();
+          closeQuickAdd();
+          showToast('Yer imi eklendi.');
+        } catch (err) {
+          console.error('Yer imi eklenemedi:', err);
+          showFormError('Yer imi kaydedilirken bir hata oluştu.');
+        } finally {
+          btnSaveBookmark.disabled = false;
+        }
+      });
+
+      btnToggleAdd.addEventListener('click', () => {
+        if (quickAddBar.classList.contains('open')) {
+          closeQuickAdd();
+        } else {
+          openQuickAdd();
+        }
+      });
+
+      btnCancelAdd.addEventListener('click', closeQuickAdd);
+
+      searchInput.addEventListener('input', (e) => {
+        _searchQuery = e.target.value.trim();
+        btnClearSearch.classList.toggle('visible', _searchQuery.length > 0);
+        renderBookmarks();
+      });
+
+      btnClearSearch.addEventListener('click', () => {
+        _searchQuery = '';
+        searchInput.value = '';
+        btnClearSearch.classList.remove('visible');
+        renderBookmarks();
+        searchInput.focus();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && quickAddBar.classList.contains('open')) {
+          e.preventDefault();
+          closeQuickAdd();
+          return;
+        }
+        if (e.ctrlKey && !e.shiftKey && !e.altKey && (e.key || '').toLowerCase() === 'p') {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+
+      loadBookmarks();
+    </script>
+  </body>
+</html>

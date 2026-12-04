@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="tr" style="background-color: #121417;">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#121417" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Geçmiş - Miku Browser</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --miku-cyan: #39C5BB;
+        --miku-cyan-hover: #4ae0d5;
+        --miku-cyan-dim: rgba(57, 197, 187, 0.14);
+        --miku-bg: #121417;
+        --miku-bg-deep: #0f1115;
+        --miku-card-bg: rgba(22, 25, 31, 0.78);
+        --miku-card-hover: rgba(30, 35, 44, 0.9);
+        --miku-card-border: rgba(255, 255, 255, 0.08);
+        --miku-card-border-hover: rgba(57, 197, 187, 0.36);
+        --miku-text: #f0f4f8;
+        --miku-text-dim: #8e99a8;
+        --miku-danger: #ff5c72;
+        --miku-danger-dim: rgba(255, 92, 114, 0.14);
+      }
+
+      *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html, body {
+        background-color: #121417 !important;
+      }
+
+      body {
+        font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        background-color: var(--miku-bg);
+        color: var(--miku-text);
+        min-height: 100vh;
+        padding: 32px 24px 72px;
+        background-image:
+          radial-gradient(circle at 12% 8%, rgba(57, 197, 187, 0.08) 0%, transparent 42%),
+          radial-gradient(circle at 88% 92%, rgba(233, 30, 99, 0.04) 0%, transparent 42%);
+        background-attachment: fixed;
+      }
+
+      /* Custom Dark Scrollbar */
+      ::-webkit-scrollbar { width: 8px; height: 8px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
+      ::-webkit-scrollbar-thumb:hover { background: rgba(57, 197, 187, 0.45); }
+
+      .container {
+        max-width: 920px;
+        margin: 0 auto;
+      }
+
+      /* Header */
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 22px;
+        padding: 20px 24px;
+        background: var(--miku-card-bg);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid var(--miku-card-border);
+        border-radius: 18px;
+        box-shadow: 0 10px 32px rgba(0, 0, 0, 0.28);
+      }
+
+      .header-info {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .header-icon-badge {
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+        background: var(--miku-cyan-dim);
+        border: 1px solid rgba(57, 197, 187, 0.28);
+        color: var(--miku-cyan);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        box-shadow: 0 4px 18px rgba(57, 197, 187, 0.15);
+      }
+
+      .header-title-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .header-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: #ffffff;
+        letter-spacing: -0.4px;
+      }
+
+      .count-pill {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--miku-cyan);
+        background: var(--miku-cyan-dim);
+        border: 1px solid rgba(57, 197, 187, 0.25);
+        padding: 2px 10px;
+        border-radius: 999px;
+      }
+
+      .header-desc {
+        font-size: 13px;
+        color: var(--miku-text-dim);
+        margin-top: 3px;
+      }
+
+      .header-controls {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        flex: 1;
+        justify-content: flex-end;
+      }
+
+      /* Search Input */
+      .search-wrap {
+        position: relative;
+        min-width: 240px;
+        flex: 1;
+        max-width: 340px;
+      }
+
+      .search-icon {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--miku-text-dim);
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+      }
+
+      .search-input {
+        width: 100%;
+        background: rgba(15, 17, 21, 0.75);
+        border: 1px solid var(--miku-card-border);
+        border-radius: 11px;
+        padding: 10px 34px 10px 38px;
+        color: #ffffff;
+        font-size: 13.5px;
+        font-family: inherit;
+        outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      }
+
+      .search-input::placeholder {
+        color: rgba(142, 153, 168, 0.72);
+      }
+
+      .search-input:focus {
+        border-color: var(--miku-cyan);
+        background: rgba(15, 17, 21, 0.95);
+        box-shadow: 0 0 0 3px rgba(57, 197, 187, 0.14);
+      }
+
+      .search-clear {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        border: none;
+        background: transparent;
+        color: var(--miku-text-dim);
+        cursor: pointer;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+      }
+
+      .search-clear.visible {
+        display: flex;
+      }
+
+      .search-clear:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+      }
+
+      /* Buttons */
+      button {
+        font-family: inherit;
+        cursor: pointer;
+        border: none;
+        outline: none;
+        transition: all 0.18s ease;
+      }
+
+      .btn-danger-outline {
+        background: var(--miku-danger-dim);
+        color: #ff8091;
+        border: 1px solid rgba(255, 92, 114, 0.28);
+        font-size: 13px;
+        font-weight: 600;
+        padding: 10px 15px;
+        border-radius: 11px;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        white-space: nowrap;
+      }
+
+      .btn-danger-outline:hover:not(:disabled) {
+        background: rgba(255, 92, 114, 0.24);
+        border-color: rgba(255, 92, 114, 0.5);
+        color: #ffffff;
+        transform: translateY(-1px);
+      }
+
+      .btn-danger-outline:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        background: var(--miku-cyan);
+        color: #0d1117;
+        font-weight: 600;
+        font-size: 13px;
+        padding: 9px 16px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .btn-primary:hover {
+        background: var(--miku-cyan-hover);
+      }
+
+      .btn-secondary {
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--miku-text);
+        border: 1px solid var(--miku-card-border);
+        font-weight: 500;
+        font-size: 13px;
+        padding: 9px 15px;
+        border-radius: 10px;
+      }
+
+      .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.12);
+      }
+
+      .btn-danger-solid {
+        background: var(--miku-danger);
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 13px;
+        padding: 9px 16px;
+        border-radius: 10px;
+      }
+
+      .btn-danger-solid:hover {
+        background: #ff425b;
+      }
+
+      /* History Groups */
+      .history-groups {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .history-group {
+        background: var(--miku-card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--miku-card-border);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 26px rgba(0, 0, 0, 0.22);
+      }
+
+      .group-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 13px 20px;
+        background: rgba(255, 255, 255, 0.025);
+        border-bottom: 1px solid var(--miku-card-border);
+      }
+
+      .group-title {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--miku-cyan);
+        letter-spacing: 0.2px;
+      }
+
+      .group-count {
+        font-size: 12px;
+        color: var(--miku-text-dim);
+      }
+
+      .history-list {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .history-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 18px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+        cursor: pointer;
+        transition: background 0.16s ease;
+      }
+
+      .history-item:last-child {
+        border-bottom: none;
+      }
+
+      .history-item:hover {
+        background: rgba(57, 197, 187, 0.07);
+      }
+
+      .history-time {
+        font-size: 12.5px;
+        font-variant-numeric: tabular-nums;
+        color: var(--miku-text-dim);
+        width: 44px;
+        flex-shrink: 0;
+      }
+
+      .favicon-box {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        overflow: hidden;
+        color: var(--miku-text-dim);
+      }
+
+      .favicon-img {
+        width: 16px;
+        height: 16px;
+        object-fit: contain;
+        border-radius: 3px;
+      }
+
+      .history-main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .history-title {
+        font-size: 14px;
+        font-weight: 500;
+        color: #ffffff;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .history-item:hover .history-title {
+        color: var(--miku-cyan);
+      }
+
+      .history-url {
+        font-size: 12px;
+        color: var(--miku-text-dim);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .history-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .icon-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid transparent;
+        color: var(--miku-text-dim);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+      }
+
+      .icon-btn:hover {
+        background: var(--miku-cyan-dim);
+        border-color: rgba(57, 197, 187, 0.3);
+        color: var(--miku-cyan);
+      }
+
+      .icon-btn.delete:hover {
+        background: var(--miku-danger-dim);
+        border-color: rgba(255, 92, 114, 0.35);
+        color: #ff8091;
+      }
+
+      /* Empty State */
+      .empty-state {
+        text-align: center;
+        padding: 64px 24px;
+        background: var(--miku-card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px dashed var(--miku-card-border);
+        border-radius: 18px;
+      }
+
+      .empty-icon {
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 14px;
+        border-radius: 16px;
+        background: var(--miku-cyan-dim);
+        color: var(--miku-cyan);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .empty-title {
+        font-size: 17px;
+        font-weight: 600;
+        color: #ffffff;
+        margin-bottom: 6px;
+      }
+
+      .empty-desc {
+        font-size: 13.5px;
+        color: var(--miku-text-dim);
+        max-width: 420px;
+        margin: 0 auto 18px;
+        line-height: 1.5;
+      }
+
+      /* Custom Glass Modal (no native alert/confirm) */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(8, 10, 13, 0.72);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        z-index: 100;
+      }
+
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .modal-card {
+        width: 100%;
+        max-width: 420px;
+        background: rgba(22, 25, 31, 0.96);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 18px;
+        padding: 24px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      }
+
+      .modal-title {
+        font-size: 17px;
+        font-weight: 700;
+        color: #ffffff;
+        margin-bottom: 8px;
+      }
+
+      .modal-desc {
+        font-size: 13.5px;
+        color: var(--miku-text-dim);
+        line-height: 1.55;
+        margin-bottom: 22px;
+      }
+
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+
+      /* Status Toast */
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        background: rgba(22, 25, 31, 0.95);
+        border: 1px solid rgba(57, 197, 187, 0.35);
+        color: #f0f4f8;
+        padding: 11px 16px;
+        border-radius: 12px;
+        font-size: 13px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        backdrop-filter: blur(12px);
+        opacity: 0;
+        transform: translateY(10px);
+        pointer-events: none;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+        z-index: 120;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .toast.error {
+        border-color: rgba(255, 92, 114, 0.5);
+        color: #ff9aa8;
+      }
+
+      @media (max-width: 640px) {
+        body { padding: 18px 14px 56px; }
+        .header { padding: 16px; }
+        .header-controls { width: 100%; justify-content: stretch; }
+        .search-wrap { max-width: none; }
+        .history-item { padding: 11px 14px; gap: 10px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header class="header">
+        <div class="header-info">
+          <div class="header-icon-badge" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <polyline points="12 7 12 12 15.5 14"></polyline>
+            </svg>
+          </div>
+          <div>
+            <div class="header-title-row">
+              <h1 class="header-title">Geçmiş</h1>
+              <span id="historyCount" class="count-pill">0</span>
+            </div>
+            <p class="header-desc">Tarayıcı ziyaret geçmişinizi görüntüleyin ve yönetin</p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </span>
+            <input
+              id="searchHistory"
+              type="text"
+              class="search-input"
+              placeholder="Geçmişte ara..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button id="btnClearSearch" class="search-clear" type="button" title="Aramayı Temizle" aria-label="Aramayı Temizle">✕</button>
+          </div>
+
+          <button id="btnClearAll" class="btn-danger-outline" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6"></path>
+              <path d="M14 11v6"></path>
+            </svg>
+            <span>Tüm Geçmişi Temizle</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="historyContainer" class="history-groups" aria-live="polite"></main>
+    </div>
+
+    <!-- Custom Clear Confirmation Modal -->
+    <div id="clearModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="clearModalTitle">
+      <div class="modal-card">
+        <h2 id="clearModalTitle" class="modal-title">Tüm Geçmişi Temizle</h2>
+        <p class="modal-desc">
+          Tarayıcı geçmişinizdeki tüm ziyaret kayıtları kalıcı olarak silinecek. Bu işlem geri alınamaz. Devam etmek istiyor musunuz?
+        </p>
+        <div class="modal-actions">
+          <button id="btnCancelClear" class="btn-secondary" type="button">İptal</button>
+          <button id="btnConfirmClear" class="btn-danger-solid" type="button">Evet, Temizle</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      const { invoke } = window.__TAURI__ && window.__TAURI__.core
+        ? window.__TAURI__.core
+        : { invoke: async () => [] };
+
+      let _entries = [];
+      let _searchQuery = '';
+      let _toastTimer = null;
+
+      const historyContainer = document.getElementById('historyContainer');
+      const historyCount = document.getElementById('historyCount');
+      const searchInput = document.getElementById('searchHistory');
+      const btnClearSearch = document.getElementById('btnClearSearch');
+      const btnClearAll = document.getElementById('btnClearAll');
+      const clearModal = document.getElementById('clearModal');
+      const btnCancelClear = document.getElementById('btnCancelClear');
+      const btnConfirmClear = document.getElementById('btnConfirmClear');
+      const toastEl = document.getElementById('toast');
+
+      function showToast(message, isError = false) {
+        if (!toastEl) return;
+        toastEl.textContent = message;
+        toastEl.classList.toggle('error', isError);
+        toastEl.classList.add('show');
+        clearTimeout(_toastTimer);
+        _toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 2800);
+      }
+
+      function isSafeHttpUrl(rawUrl) {
+        if (typeof rawUrl !== 'string') return false;
+        const trimmed = rawUrl.trim();
+        const lower = trimmed.toLowerCase();
+        if (!lower.startsWith('http://') && !lower.startsWith('https://')) {
+          return false;
+        }
+        try {
+          const parsed = new URL(trimmed);
+          return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+        } catch {
+          return false;
+        }
+      }
+
+      function getFaviconUrl(rawUrl) {
+        if (!isSafeHttpUrl(rawUrl)) return '';
+        try {
+          const parsed = new URL(rawUrl.trim());
+          return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(parsed.hostname)}&sz=32`;
+        } catch {
+          return '';
+        }
+      }
+
+      function createSvgElement(viewBox, width, height, builders) {
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('viewBox', viewBox);
+        svg.setAttribute('width', String(width));
+        svg.setAttribute('height', String(height));
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+        for (const [tag, attrs] of builders) {
+          const el = document.createElementNS(svgNS, tag);
+          for (const [k, v] of Object.entries(attrs)) {
+            el.setAttribute(k, v);
+          }
+          svg.appendChild(el);
+        }
+        return svg;
+      }
+
+      function createGlobeIcon() {
+        return createSvgElement('0 0 24 24', 15, 15, [
+          ['circle', { cx: '12', cy: '12', r: '9' }],
+          ['line', { x1: '3.6', y1: '9', x2: '20.4', y2: '9' }],
+          ['line', { x1: '3.6', y1: '15', x2: '20.4', y2: '15' }],
+          ['path', { d: 'M12 3a14 14 0 0 1 0 18' }],
+          ['path', { d: 'M12 3a14 14 0 0 0 0 18' }]
+        ]);
+      }
+
+      function createNewTabIcon() {
+        return createSvgElement('0 0 24 24', 14, 14, [
+          ['path', { d: 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6' }],
+          ['polyline', { points: '15 3 21 3 21 9' }],
+          ['line', { x1: '10', y1: '14', x2: '21', y2: '3' }]
+        ]);
+      }
+
+      function formatTimeTr(timestampMs) {
+        const ms = Number(timestampMs);
+        if (!Number.isFinite(ms) || ms <= 0) return '--:--';
+        return new Intl.DateTimeFormat('tr-TR', {
+          hour: '2-digit',
+          minute: '2-digit'
+        }).format(new Date(ms));
+      }
+
+      function getDateGroupInfo(timestampMs) {
+        const ms = Number(timestampMs);
+        if (!Number.isFinite(ms) || ms <= 0) {
+          return { key: 'unknown', label: 'Diğer' };
+        }
+        const date = new Date(ms);
+        const now = new Date();
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const itemDayStart = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+        const diffDays = Math.round((todayStart - itemDayStart) / 86400000);
+
+        const formattedDate = new Intl.DateTimeFormat('tr-TR', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+          weekday: 'long'
+        }).format(date);
+
+        if (diffDays === 0) {
+          return { key: `d-${itemDayStart}`, label: `Bugün — ${formattedDate}` };
+        }
+        if (diffDays === 1) {
+          return { key: `d-${itemDayStart}`, label: `Dün — ${formattedDate}` };
+        }
+        return { key: `d-${itemDayStart}`, label: formattedDate };
+      }
+
+      async function navigateCurrentTab(rawUrl) {
+        if (!isSafeHttpUrl(rawUrl)) {
+          showToast('Yalnızca http:// ve https:// bağlantıları açılabilir.', true);
+          return;
+        }
+        try {
+          await invoke('navigate', { url: rawUrl.trim() });
+        } catch (err) {
+          console.error('Sayfa açılamadı:', err);
+          showToast('Sayfa açılırken bir hata oluştu.', true);
+        }
+      }
+
+      async function openInNewTab(rawUrl) {
+        if (!isSafeHttpUrl(rawUrl)) {
+          showToast('Yalnızca http:// ve https:// bağlantıları yeni sekmede açılabilir.', true);
+          return;
+        }
+        try {
+          await invoke('open_url_new_tab', { url: rawUrl.trim() });
+        } catch (err) {
+          console.error('Yeni sekmede açılamadı:', err);
+          showToast('Yeni sekme açılırken bir hata oluştu.', true);
+        }
+      }
+
+      async function deleteHistoryItem(id) {
+        try {
+          const res = await invoke('delete_history_item', { id });
+          if (Array.isArray(res)) {
+            _entries = res;
+          } else {
+            _entries = _entries.filter(item => item.id !== id);
+          }
+          renderHistory();
+        } catch (err) {
+          console.error('Geçmiş öğesi silinemedi:', err);
+          showToast('Kayıt silinirken bir hata oluştu.', true);
+        }
+      }
+
+      async function clearAllHistory() {
+        btnConfirmClear.disabled = true;
+        try {
+          const res = await invoke('clear_history');
+          _entries = Array.isArray(res) ? res : [];
+          closeClearModal();
+          renderHistory();
+          showToast('Tüm tarama geçmişi temizlendi.');
+        } catch (err) {
+          console.error('Geçmiş temizlenemedi:', err);
+          showToast('Geçmiş temizlenirken bir hata oluştu.', true);
+        } finally {
+          btnConfirmClear.disabled = false;
+        }
+      }
+
+      function openClearModal() {
+        clearModal.classList.add('open');
+        btnCancelClear.focus();
+      }
+
+      function closeClearModal() {
+        clearModal.classList.remove('open');
+      }
+
+      function renderEmptyState(isSearchEmpty) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+
+        const iconWrap = document.createElement('div');
+        iconWrap.className = 'empty-icon';
+        iconWrap.appendChild(createSvgElement('0 0 24 24', 26, 26, [
+          ['circle', { cx: '12', cy: '12', r: '9' }],
+          ['polyline', { points: '12 7 12 12 15.5 14' }]
+        ]));
+
+        const title = document.createElement('h2');
+        title.className = 'empty-title';
+        title.textContent = isSearchEmpty ? 'Sonuç Bulunamadı' : 'Henüz Geçmiş Kaydı Yok';
+
+        const desc = document.createElement('p');
+        desc.className = 'empty-desc';
+        desc.textContent = isSearchEmpty
+          ? 'Arama kriterinizle eşleşen bir ziyaret kaydı bulunamadı.'
+          : 'Miku Browser ile ziyaret ettiğiniz web sayfaları burada tarihe göre gruplanmış şekilde görünecek.';
+
+        empty.appendChild(iconWrap);
+        empty.appendChild(title);
+        empty.appendChild(desc);
+
+        if (isSearchEmpty) {
+          const resetBtn = document.createElement('button');
+          resetBtn.type = 'button';
+          resetBtn.className = 'btn-primary';
+          resetBtn.textContent = 'Aramayı Temizle';
+          resetBtn.addEventListener('click', () => {
+            _searchQuery = '';
+            searchInput.value = '';
+            btnClearSearch.classList.remove('visible');
+            renderHistory();
+            searchInput.focus();
+          });
+          empty.appendChild(resetBtn);
+        }
+
+        historyContainer.appendChild(empty);
+      }
+
+      function buildHistoryRow(entry) {
+        const row = document.createElement('div');
+        row.className = 'history-item';
+        row.tabIndex = 0;
+        row.setAttribute('role', 'button');
+
+        const safeUrl = typeof entry.url === 'string' ? entry.url : '';
+        const safeTitle = typeof entry.title === 'string' && entry.title.trim()
+          ? entry.title.trim()
+          : safeUrl || 'Adsız Sayfa';
+
+        row.addEventListener('click', () => navigateCurrentTab(safeUrl));
+        row.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            navigateCurrentTab(safeUrl);
+          }
+        });
+
+        const timeEl = document.createElement('span');
+        timeEl.className = 'history-time';
+        timeEl.textContent = formatTimeTr(entry.visited_at);
+
+        const faviconBox = document.createElement('div');
+        faviconBox.className = 'favicon-box';
+        const favUrl = getFaviconUrl(safeUrl);
+        if (favUrl) {
+          const img = document.createElement('img');
+          img.className = 'favicon-img';
+          img.src = favUrl;
+          img.alt = '';
+          img.loading = 'lazy';
+          img.addEventListener('error', () => {
+            faviconBox.textContent = '';
+            faviconBox.appendChild(createGlobeIcon());
+          });
+          faviconBox.appendChild(img);
+        } else {
+          faviconBox.appendChild(createGlobeIcon());
+        }
+
+        const main = document.createElement('div');
+        main.className = 'history-main';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'history-title';
+        titleEl.textContent = safeTitle;
+        titleEl.title = safeTitle;
+
+        const urlEl = document.createElement('div');
+        urlEl.className = 'history-url';
+        urlEl.textContent = safeUrl;
+        urlEl.title = safeUrl;
+
+        main.appendChild(titleEl);
+        main.appendChild(urlEl);
+
+        const actions = document.createElement('div');
+        actions.className = 'history-actions';
+
+        const btnNewTab = document.createElement('button');
+        btnNewTab.type = 'button';
+        btnNewTab.className = 'icon-btn';
+        btnNewTab.title = 'Yeni Sekmede Aç';
+        btnNewTab.setAttribute('aria-label', 'Yeni Sekmede Aç');
+        btnNewTab.appendChild(createNewTabIcon());
+        btnNewTab.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openInNewTab(safeUrl);
+        });
+
+        const btnDelete = document.createElement('button');
+        btnDelete.type = 'button';
+        btnDelete.className = 'icon-btn delete';
+        btnDelete.title = 'Geçmişten Sil';
+        btnDelete.setAttribute('aria-label', 'Geçmişten Sil');
+        btnDelete.textContent = '✕';
+        btnDelete.addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteHistoryItem(entry.id);
+        });
+
+        actions.appendChild(btnNewTab);
+        actions.appendChild(btnDelete);
+
+        row.appendChild(timeEl);
+        row.appendChild(faviconBox);
+        row.appendChild(main);
+        row.appendChild(actions);
+
+        return row;
+      }
+
+      function renderHistory() {
+        historyContainer.textContent = '';
+
+        const sorted = [..._entries].sort((a, b) => (Number(b.visited_at) || 0) - (Number(a.visited_at) || 0));
+        historyCount.textContent = String(sorted.length);
+        btnClearAll.disabled = sorted.length === 0;
+
+        const query = _searchQuery.toLowerCase();
+        const filtered = query
+          ? sorted.filter((entry) => {
+              const title = (entry.title || '').toLowerCase();
+              const url = (entry.url || '').toLowerCase();
+              return title.includes(query) || url.includes(query);
+            })
+          : sorted;
+
+        if (filtered.length === 0) {
+          renderEmptyState(sorted.length > 0 && query.length > 0);
+          return;
+        }
+
+        const groupsMap = new Map();
+        for (const entry of filtered) {
+          const info = getDateGroupInfo(entry.visited_at);
+          if (!groupsMap.has(info.key)) {
+            groupsMap.set(info.key, { label: info.label, items: [] });
+          }
+          groupsMap.get(info.key).items.push(entry);
+        }
+
+        for (const group of groupsMap.values()) {
+          const section = document.createElement('section');
+          section.className = 'history-group';
+
+          const header = document.createElement('div');
+          header.className = 'group-header';
+
+          const title = document.createElement('h2');
+          title.className = 'group-title';
+          title.textContent = group.label;
+
+          const count = document.createElement('span');
+          count.className = 'group-count';
+          count.textContent = `${group.items.length} kayıt`;
+
+          header.appendChild(title);
+          header.appendChild(count);
+
+          const list = document.createElement('div');
+          list.className = 'history-list';
+          for (const entry of group.items) {
+            list.appendChild(buildHistoryRow(entry));
+          }
+
+          section.appendChild(header);
+          section.appendChild(list);
+          historyContainer.appendChild(section);
+        }
+      }
+
+      async function loadHistory() {
+        try {
+          const res = await invoke('get_history');
+          _entries = Array.isArray(res) ? res : [];
+          renderHistory();
+        } catch (err) {
+          console.error('Geçmiş alınamadı:', err);
+          _entries = [];
+          renderHistory();
+          showToast('Geçmiş yüklenirken bir hata oluştu.', true);
+        }
+      }
+
+      searchInput.addEventListener('input', (e) => {
+        _searchQuery = e.target.value.trim();
+        btnClearSearch.classList.toggle('visible', _searchQuery.length > 0);
+        renderHistory();
+      });
+
+      btnClearSearch.addEventListener('click', () => {
+        _searchQuery = '';
+        searchInput.value = '';
+        btnClearSearch.classList.remove('visible');
+        renderHistory();
+        searchInput.focus();
+      });
+
+      btnClearAll.addEventListener('click', () => {
+        if (_entries.length === 0) return;
+        openClearModal();
+      });
+
+      btnCancelClear.addEventListener('click', closeClearModal);
+      btnConfirmClear.addEventListener('click', clearAllHistory);
+
+      clearModal.addEventListener('click', (e) => {
+        if (e.target === clearModal) {
+          closeClearModal();
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && clearModal.classList.contains('open')) {
+          e.preventDefault();
+          closeClearModal();
+          return;
+        }
+        if (e.ctrlKey && !e.shiftKey && !e.altKey && (e.key || '').toLowerCase() === 'p') {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+
+      loadHistory();
+    </script>
+  </body>
+</html>

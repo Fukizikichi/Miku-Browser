@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="tr" style="background-color: #0f1115;">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0f1115" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Eklentiler & Mağaza - Miku Browser</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --miku-cyan: #39C5BB;
+        --miku-cyan-hover: #4ae0d5;
+        --miku-cyan-dim: rgba(57, 197, 187, 0.12);
+        --miku-bg-dark: #0f1115;
+        --miku-card-bg: rgba(22, 25, 31, 0.85);
+        --miku-card-border: rgba(255, 255, 255, 0.07);
+        --miku-card-border-hover: rgba(57, 197, 187, 0.35);
+        --miku-text: #f0f4f8;
+        --miku-text-dim: #8e99a8;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        user-select: none;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        background-color: var(--miku-bg-dark);
+        color: var(--miku-text);
+        min-height: 100vh;
+        padding: 32px 24px 80px 24px;
+        background-image: 
+          radial-gradient(circle at 10% 10%, rgba(57, 197, 187, 0.05) 0%, transparent 40%),
+          radial-gradient(circle at 90% 90%, rgba(233, 30, 99, 0.03) 0%, transparent 40%);
+        background-attachment: fixed;
+      }
+
+      .container {
+        max-width: 980px;
+        margin: 0 auto;
+      }
+
+      /* View Switcher Tabs */
+      .view-switcher {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 24px;
+        background: rgba(255, 255, 255, 0.03);
+        padding: 5px;
+        border-radius: 12px;
+        border: 1px solid var(--miku-card-border);
+        width: fit-content;
+      }
+
+      .view-btn {
+        background: transparent;
+        color: var(--miku-text-dim);
+        font-size: 14px;
+        font-weight: 600;
+        padding: 8px 18px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s;
+        cursor: pointer;
+        border: none;
+        outline: none;
+      }
+
+      .view-btn:hover {
+        color: #ffffff;
+      }
+
+      .view-btn.active {
+        background: var(--miku-cyan);
+        color: #0d1117;
+        box-shadow: 0 4px 14px rgba(57, 197, 187, 0.25);
+      }
+
+      /* Header */
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 16px;
+      }
+
+      .header-info {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .header-icon {
+        font-size: 32px;
+      }
+
+      .header-title {
+        font-size: 26px;
+        font-weight: 700;
+        color: #ffffff;
+        letter-spacing: -0.5px;
+      }
+
+      .header-desc {
+        font-size: 13.5px;
+        color: var(--miku-text-dim);
+        margin-top: 2px;
+      }
+
+      .header-actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      button {
+        cursor: pointer;
+        font-family: inherit;
+        outline: none;
+        border: none;
+        transition: all 0.2s ease;
+      }
+
+      .btn-primary {
+        background: var(--miku-cyan);
+        color: #0d1117;
+        font-weight: 600;
+        font-size: 13px;
+        padding: 9px 16px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 4px 16px rgba(57, 197, 187, 0.25);
+      }
+
+      .btn-primary:hover {
+        background: var(--miku-cyan-hover);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(57, 197, 187, 0.35);
+      }
+
+      .btn-secondary {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--miku-text);
+        font-weight: 500;
+        font-size: 13px;
+        padding: 9px 14px;
+        border-radius: 9px;
+        border: 1px solid var(--miku-card-border);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.15);
+      }
+
+      /* Store Portals Banner Cards */
+      .store-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 14px;
+        margin-bottom: 24px;
+      }
+
+      .store-promo-card {
+        background: linear-gradient(135deg, rgba(22, 25, 31, 0.9), rgba(30, 35, 45, 0.7));
+        border: 1px solid var(--miku-card-border);
+        border-radius: 14px;
+        padding: 16px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        backdrop-filter: blur(10px);
+      }
+
+      .store-promo-card:hover {
+        border-color: var(--miku-card-border-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      }
+
+      .store-promo-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .store-promo-icon {
+        font-size: 26px;
+      }
+
+      .store-promo-title {
+        font-size: 14.5px;
+        font-weight: 600;
+        color: #ffffff;
+        margin-bottom: 2px;
+      }
+
+      .store-promo-desc {
+        font-size: 12px;
+        color: var(--miku-text-dim);
+      }
+
+      .store-promo-badge {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--miku-cyan);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        white-space: nowrap;
+      }
+
+      /* Search & Filters Bar */
+      .toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .search-wrap {
+        position: relative;
+        flex: 1;
+        max-width: 360px;
+      }
+
+      .search-icon {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--miku-text-dim);
+        font-size: 14px;
+        pointer-events: none;
+      }
+
+      .search-input {
+        width: 100%;
+        background: rgba(22, 25, 31, 0.6);
+        border: 1px solid var(--miku-card-border);
+        border-radius: 10px;
+        padding: 9px 14px 9px 38px;
+        color: #ffffff;
+        font-size: 13.5px;
+        outline: none;
+        transition: all 0.2s;
+      }
+
+      .search-input:focus {
+        border-color: var(--miku-cyan);
+        background: rgba(22, 25, 31, 0.9);
+      }
+
+      .filter-pills {
+        display: flex;
+        gap: 6px;
+        background: rgba(255, 255, 255, 0.03);
+        padding: 4px;
+        border-radius: 10px;
+        border: 1px solid var(--miku-card-border);
+        flex-wrap: wrap;
+      }
+
+      .pill-btn {
+        background: transparent;
+        color: var(--miku-text-dim);
+        font-size: 12.5px;
+        font-weight: 500;
+        padding: 6px 12px;
+        border-radius: 7px;
+        transition: all 0.2s;
+      }
+
+      .pill-btn:hover {
+        color: #ffffff;
+      }
+
+      .pill-btn.active {
+        background: var(--miku-cyan-dim);
+        color: var(--miku-cyan);
+        font-weight: 600;
+      }
+
+      /* Grid of Extensions */
+      .extensions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+        gap: 16px;
+      }
+
+      @media (max-width: 640px) {
+        .extensions-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .ext-card {
+        background: var(--miku-card-bg);
+        border: 1px solid var(--miku-card-border);
+        border-radius: 14px;
+        padding: 18px;
+        display: flex;
+        gap: 16px;
+        transition: all 0.2s ease;
+        backdrop-filter: blur(12px);
+      }
+
+      .ext-card:hover {
+        border-color: var(--miku-card-border-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      }
+
+      .ext-card.disabled {
+        opacity: 0.55;
+      }
+
+      .ext-icon-wrap {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        flex-shrink: 0;
+      }
+
+      .ext-body {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .ext-top-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 6px;
+      }
+
+      .ext-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .ext-name {
+        font-size: 15px;
+        font-weight: 600;
+        color: #ffffff;
+      }
+
+      .ext-badge {
+        font-size: 10.5px;
+        font-weight: 600;
+        padding: 2px 7px;
+        border-radius: 5px;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+
+      .badge-miku { background: rgba(57, 197, 187, 0.15); color: #39C5BB; border: 1px solid rgba(57, 197, 187, 0.3); }
+      .badge-userscript { background: rgba(255, 152, 0, 0.15); color: #FF9800; border: 1px solid rgba(255, 152, 0, 0.3); }
+      .badge-webextension { background: rgba(33, 150, 243, 0.15); color: #2196F3; border: 1px solid rgba(33, 150, 243, 0.3); }
+
+      .ext-desc {
+        font-size: 12.5px;
+        color: var(--miku-text-dim);
+        line-height: 1.45;
+        margin-bottom: 12px;
+        flex: 1;
+      }
+
+      .ext-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.04);
+        font-size: 11.5px;
+        color: #6c7888;
+      }
+
+      .btn-delete {
+        background: transparent;
+        color: #718096;
+        padding: 4px;
+        border-radius: 6px;
+        font-size: 14px;
+        transition: all 0.2s;
+      }
+
+      .btn-delete:hover {
+        color: #fc8181;
+        background: rgba(254, 178, 178, 0.1);
+      }
+
+      /* Toggle Switch */
+      .switch {
+        position: relative;
+        display: inline-block;
+        width: 36px;
+        height: 20px;
+      }
+
+      .switch input { opacity: 0; width: 0; height: 0; }
+
+      .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(255, 255, 255, 0.15);
+        transition: .25s;
+        border-radius: 20px;
+      }
+
+      .slider:before {
+        position: absolute;
+        content: "";
+        height: 14px;
+        width: 14px;
+        left: 3px;
+        bottom: 3px;
+        background-color: white;
+        transition: .25s;
+        border-radius: 50%;
+      }
+
+      input:checked + .slider {
+        background-color: var(--miku-cyan);
+      }
+
+      input:checked + .slider:before {
+        transform: translateX(16px);
+      }
+
+      /* Store Meta & Install Button */
+      .store-meta {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 11.5px;
+        color: #f6ad55;
+        margin-bottom: 8px;
+      }
+
+      .store-downloads {
+        color: var(--miku-text-dim);
+      }
+
+      .btn-install-store {
+        background: var(--miku-cyan);
+        color: #0d1117;
+        font-weight: 600;
+        font-size: 12px;
+        padding: 6px 14px;
+        border-radius: 7px;
+        transition: all 0.2s;
+      }
+
+      .btn-install-store:hover {
+        background: var(--miku-cyan-hover);
+        transform: scale(1.03);
+      }
+
+      .btn-installed-badge {
+        background: rgba(57, 197, 187, 0.15);
+        color: var(--miku-cyan);
+        border: 1px solid rgba(57, 197, 187, 0.3);
+        font-weight: 600;
+        font-size: 11.5px;
+        padding: 5px 10px;
+        border-radius: 7px;
+        cursor: default;
+      }
+
+      /* Empty State */
+      .empty-state {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 60px 20px;
+        border: 1px dashed var(--miku-card-border);
+        border-radius: 16px;
+      }
+
+      .empty-icon {
+        font-size: 44px;
+        margin-bottom: 12px;
+      }
+
+      .empty-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #ffffff;
+        margin-bottom: 6px;
+      }
+
+      .empty-desc {
+        font-size: 13px;
+        color: var(--miku-text-dim);
+        max-width: 440px;
+        margin: 0 auto;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Main Top Switcher -->
+      <div class="view-switcher">
+        <button id="tabInstalled" class="view-btn active">
+          📦 Yüklü Eklentiler (<span id="installedCount">0</span>)
+        </button>
+        <button id="tabStore" class="view-btn">
+          ✨ Miku Mağazası (Keşfet)
+        </button>
+      </div>
+
+      <!-- 1. INSTALLED VIEW -->
+      <div id="installedSection">
+        <header class="header">
+          <div class="header-info">
+            <span class="header-icon">🧩</span>
+            <div>
+              <h1 class="header-title">Yüklü Eklentiler</h1>
+              <p class="header-desc">Tarayıcınızdaki aktif eklenti, tema ve betikleri yönetin</p>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button id="btnInstall" class="btn-primary">
+              ➕ Yerel Eklenti Yükle
+            </button>
+            <button id="btnOpenFolder" class="btn-secondary" title="Eklenti Dizinini Aç">
+              📁 Klasör
+            </button>
+          </div>
+        </header>
+
+        <!-- Search & Filters -->
+        <div class="toolbar">
+          <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input id="searchInput" type="text" class="search-input" placeholder="Yüklü eklentilerde ara..." />
+          </div>
+          <div class="filter-pills">
+            <button class="pill-btn active" data-filter="all">Tümü (<span id="countAll">0</span>)</button>
+            <button class="pill-btn" data-filter="webextension">WebExtensions</button>
+            <button class="pill-btn" data-filter="miku">Miku Temaları</button>
+            <button class="pill-btn" data-filter="userscript">UserScripts</button>
+          </div>
+        </div>
+
+        <div id="addonsGrid" class="extensions-grid">
+          <!-- Dynamically rendered installed cards -->
+        </div>
+      </div>
+
+      <!-- 2. STORE VIEW -->
+      <div id="storeSection" style="display: none;">
+        <header class="header">
+          <div class="header-info">
+            <span class="header-icon">✨</span>
+            <div>
+              <h1 class="header-title">Miku Eklenti Mağazası</h1>
+              <p class="header-desc">Popüler temaları, reklam engelleyicileri ve hızlandırıcıları tek tıkla kurun</p>
+            </div>
+          </div>
+        </header>
+
+        <!-- Official External Store Portals -->
+        <div class="store-grid">
+          <div class="store-promo-card" onclick="window.location.href='https://chromewebstore.google.com'">
+            <div class="store-promo-left">
+              <span class="store-promo-icon">🌐</span>
+              <div>
+                <div class="store-promo-title">Google Chrome Web Store</div>
+                <div class="store-promo-desc">500.000+ eklenti ve tema arşivi</div>
+              </div>
+            </div>
+            <span class="store-promo-badge">Mağazaya Git ↗</span>
+          </div>
+
+          <div class="store-promo-card" onclick="window.location.href='https://addons.mozilla.org'">
+            <div class="store-promo-left">
+              <span class="store-promo-icon">🦊</span>
+              <div>
+                <div class="store-promo-title">Firefox Add-ons (AMO)</div>
+                <div class="store-promo-desc">Açık kaynaklı eklenti kütüphanesi</div>
+              </div>
+            </div>
+            <span class="store-promo-badge">Mağazaya Git ↗</span>
+          </div>
+        </div>
+
+        <!-- Store Filters -->
+        <div class="toolbar">
+          <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input id="searchStoreInput" type="text" class="search-input" placeholder="Mağazada ara..." />
+          </div>
+          <div class="filter-pills">
+            <button class="pill-btn active" data-store-filter="all">Tümü</button>
+            <button class="pill-btn" data-store-filter="theme">🎨 Temalar</button>
+            <button class="pill-btn" data-store-filter="security">🛡️ Güvenlik</button>
+            <button class="pill-btn" data-store-filter="productivity">⚡ Üretkenlik</button>
+          </div>
+        </div>
+
+        <div id="storeGrid" class="extensions-grid">
+          <!-- Dynamically rendered store cards -->
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const { invoke } = window.__TAURI__ ? window.__TAURI__.core : { invoke: async () => [] };
+
+      let _allAddons = [];
+      let _storeAddons = [];
+      let _currentFilter = 'all';
+      let _searchQuery = '';
+      let _currentStoreFilter = 'all';
+      let _storeSearchQuery = '';
+
+      const grid = document.getElementById('addonsGrid');
+      const storeGrid = document.getElementById('storeGrid');
+      const countAll = document.getElementById('countAll');
+      const installedCount = document.getElementById('installedCount');
+      const searchInput = document.getElementById('searchInput');
+      const searchStoreInput = document.getElementById('searchStoreInput');
+
+      const installedSection = document.getElementById('installedSection');
+      const storeSection = document.getElementById('storeSection');
+      const tabInstalled = document.getElementById('tabInstalled');
+      const tabStore = document.getElementById('tabStore');
+
+      // Tab Switcher Navigation
+      tabInstalled.addEventListener('click', () => {
+        tabInstalled.classList.add('active');
+        tabStore.classList.remove('active');
+        installedSection.style.display = 'block';
+        storeSection.style.display = 'none';
+        loadAddons();
+      });
+
+      tabStore.addEventListener('click', () => {
+        tabStore.classList.add('active');
+        tabInstalled.classList.remove('active');
+        installedSection.style.display = 'none';
+        storeSection.style.display = 'block';
+        loadStoreAddons();
+      });
+
+      async function loadAddons() {
+        try {
+          _allAddons = await invoke('get_all_addons');
+          renderInstalled();
+        } catch (e) {
+          console.error('Eklentiler alınamadı:', e);
+        }
+      }
+
+      async function loadStoreAddons() {
+        try {
+          _storeAddons = await invoke('get_store_addons');
+          renderStore();
+        } catch (e) {
+          console.error('Mağaza eklentileri alınamadı:', e);
+        }
+      }
+
+      function renderInstalled() {
+        countAll.textContent = _allAddons.length;
+        installedCount.textContent = _allAddons.length;
+        grid.innerHTML = '';
+
+        const filtered = _allAddons.filter(a => {
+          const matchFilter = _currentFilter === 'all' || a.addon_type === _currentFilter;
+          const matchSearch = _searchQuery === '' || 
+            a.name.toLowerCase().includes(_searchQuery.toLowerCase()) || 
+            (a.description && a.description.toLowerCase().includes(_searchQuery.toLowerCase()));
+          return matchFilter && matchSearch;
+        });
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">🧩</div>
+              <div class="empty-title">Eklenti Bulunamadı</div>
+              <div class="empty-desc">Yukarıdaki <b>✨ Miku Mağazası</b> sekmesinden popüler eklentileri tek tıkla kurabilir veya <b>➕ Yerel Eklenti Yükle</b> butonuyla klasör ekleyebilirsiniz.</div>
+            </div>
+          `;
+          return;
+        }
+
+        filtered.forEach(addon => {
+          const card = document.createElement('div');
+          card.className = `ext-card ${addon.enabled ? '' : 'disabled'}`;
+
+          let badgeClass = 'badge-miku';
+          let badgeLabel = 'MİKU';
+          if (addon.addon_type === 'userscript') {
+            badgeClass = 'badge-userscript';
+            badgeLabel = 'USERSCRIPT';
+          } else if (addon.addon_type === 'webextension') {
+            badgeClass = 'badge-webextension';
+            badgeLabel = 'WEB EXTENSION';
+          }
+
+          card.innerHTML = `
+            <div class="ext-icon-wrap">${addon.icon || '🧩'}</div>
+            <div class="ext-body">
+              <div class="ext-top-row">
+                <div class="ext-title-wrap">
+                  <span class="ext-name">${escapeHtml(addon.name)}</span>
+                  <span class="ext-badge ${badgeClass}">${badgeLabel}</span>
+                </div>
+                <label class="switch" title="${addon.enabled ? 'Devre Dışı Bırak' : 'Etkinleştir'}">
+                  <input type="checkbox" ${addon.enabled ? 'checked' : ''} data-id="${escapeHtml(addon.id)}">
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="ext-desc">${escapeHtml(addon.description || 'Açıklama belirtilmedi.')}</div>
+              <div class="ext-footer">
+                <span>v${escapeHtml(addon.version)} • ${escapeHtml(addon.author)}</span>
+                <button class="btn-delete" data-id="${escapeHtml(addon.id)}" title="Kaldır">🗑️</button>
+              </div>
+            </div>
+          `;
+
+          // Toggle event
+          const chk = card.querySelector('input[type="checkbox"]');
+          chk.addEventListener('change', async (e) => {
+            const res = await invoke('toggle_addon', { id: addon.id, enabled: e.target.checked });
+            _allAddons = res;
+            renderInstalled();
+          });
+
+          // Delete event
+          const btnDel = card.querySelector('.btn-delete');
+          btnDel.addEventListener('click', async () => {
+            if (confirm(`"${addon.name}" eklentisini kaldırmak istiyor musunuz?`)) {
+              const res = await invoke('delete_addon', { id: addon.id });
+              _allAddons = res;
+              renderInstalled();
+            }
+          });
+
+          grid.appendChild(card);
+        });
+      }
+
+      function renderStore() {
+        storeGrid.innerHTML = '';
+
+        const filtered = _storeAddons.filter(item => {
+          const matchFilter = _currentStoreFilter === 'all' || item.category === _currentStoreFilter;
+          const matchSearch = _storeSearchQuery === '' || 
+            item.name.toLowerCase().includes(_storeSearchQuery.toLowerCase()) || 
+            (item.description && item.description.toLowerCase().includes(_storeSearchQuery.toLowerCase()));
+          return matchFilter && matchSearch;
+        });
+
+        if (filtered.length === 0) {
+          storeGrid.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">🔍</div>
+              <div class="empty-title">Sonuç Bulunamadı</div>
+              <div class="empty-desc">Aradığınız kriterlere uygun mağaza eklentisi bulunamadı.</div>
+            </div>
+          `;
+          return;
+        }
+
+        filtered.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'ext-card';
+
+          let badgeClass = 'badge-miku';
+          let badgeLabel = 'MİKU';
+          if (item.addon_type === 'userscript') {
+            badgeClass = 'badge-userscript';
+            badgeLabel = 'USERSCRIPT';
+          } else if (item.addon_type === 'webextension') {
+            badgeClass = 'badge-webextension';
+            badgeLabel = 'WEB EXTENSION';
+          }
+
+          card.innerHTML = `
+            <div class="ext-icon-wrap">${item.icon || '✨'}</div>
+            <div class="ext-body">
+              <div class="ext-top-row">
+                <div class="ext-title-wrap">
+                  <span class="ext-name">${escapeHtml(item.name)}</span>
+                  <span class="ext-badge ${badgeClass}">${badgeLabel}</span>
+                </div>
+              </div>
+              <div class="store-meta">
+                <span>⭐ ${item.rating.toFixed(1)}</span>
+                <span class="store-downloads">🔥 ${item.downloads} indirme</span>
+              </div>
+              <div class="ext-desc">${escapeHtml(item.description)}</div>
+              <div class="ext-footer">
+                <span>v${escapeHtml(item.version)} • ${escapeHtml(item.author)}</span>
+                ${item.is_installed ? 
+                  `<span class="btn-installed-badge">✓ Yüklendi</span>` : 
+                  `<button class="btn-install-store" data-id="${escapeHtml(item.id)}">+ Kur</button>`
+                }
+              </div>
+            </div>
+          `;
+
+          const btnInstall = card.querySelector('.btn-install-store');
+          if (btnInstall) {
+            btnInstall.addEventListener('click', async () => {
+              btnInstall.textContent = 'Kuruluyor...';
+              try {
+                await invoke('install_store_addon', { id: item.id });
+                await loadStoreAddons();
+              } catch (e) {
+                alert('Kurulum hatası: ' + e);
+                btnInstall.textContent = '+ Kur';
+              }
+            });
+          }
+
+          storeGrid.appendChild(card);
+        });
+      }
+
+      // Filter Pills for Installed
+      document.querySelectorAll('#installedSection .pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#installedSection .pill-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          _currentFilter = btn.dataset.filter;
+          renderInstalled();
+        });
+      });
+
+      // Filter Pills for Store
+      document.querySelectorAll('#storeSection .pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#storeSection .pill-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          _currentStoreFilter = btn.dataset.storeFilter;
+          renderStore();
+        });
+      });
+
+      // Search inputs
+      searchInput.addEventListener('input', (e) => {
+        _searchQuery = e.target.value.trim();
+        renderInstalled();
+      });
+
+      searchStoreInput.addEventListener('input', (e) => {
+        _storeSearchQuery = e.target.value.trim();
+        renderStore();
+      });
+
+      // Local Folder Install Dialog
+      document.getElementById('btnInstall').addEventListener('click', async () => {
+        const res = await invoke('install_addon_folder_dialog');
+        _allAddons = res;
+        renderInstalled();
+      });
+
+      // Open Extensions Folder
+      document.getElementById('btnOpenFolder').addEventListener('click', () => {
+        invoke('open_addons_folder');
+      });
+
+      function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      loadAddons();
+    </script>
+  </body>
+</html>

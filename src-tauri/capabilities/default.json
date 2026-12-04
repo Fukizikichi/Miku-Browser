@@ -1,0 +1,17 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Capability for main window and all webviews",
+  "windows": ["main", "menu_popup"],
+  "webviews": ["ui", "content-*"],
+  "permissions": [
+    "core:default",
+    "opener:default",
+    "core:window:allow-close",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize"
+  ],
+  "remote": {
+    "urls": ["http://*/*", "https://*/*"]
+  }
+}

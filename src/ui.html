@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="tr" style="background-color: #121417;">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#121417" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Miku Browser</title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      
+      html, body {
+        background-color: #121417 !important;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        overflow: hidden;
+        user-select: none;
+      }
+
+      /* Chrome Container */
+      .chrome {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        height: 82px;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.5);
+        z-index: 1000;
+        background: #121417;
+      }
+
+      /* Tab Row (38px) */
+      .tab-row {
+        height: 38px;
+        display: flex;
+        align-items: flex-end;
+        padding: 0 0 0 8px;
+        background: #1a1d21;
+        flex-shrink: 0;
+      }
+
+      .tabs-container {
+        display: flex;
+        align-items: flex-end;
+        height: 100%;
+        max-width: calc(100vw - 200px);
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-app-region: no-drag;
+        scrollbar-width: none;
+      }
+      .tabs-container::-webkit-scrollbar { display: none; }
+
+      .tab {
+        display: flex; align-items: center; gap: 7px;
+        height: 31px; min-width: 110px; max-width: 220px;
+        padding: 0 10px; background: #22252a;
+        border-radius: 8px 8px 0 0; font-size: 12px;
+        color: #88929e; font-weight: 500;
+        cursor: pointer;
+        border-right: 1px solid rgba(255,255,255,0.05);
+        transition: background 0.15s, color 0.15s;
+        position: relative;
+        flex-shrink: 0;
+      }
+      .tab-favicon {
+        width: 16px; height: 16px; border-radius: 3px; flex-shrink: 0;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .tab:hover { background: #2a2e33; color: #d0d7de; }
+      
+      .tab.active {
+        background: #262a30;
+        color: #39C5BB;
+        font-weight: 600;
+        border-right: none;
+        box-shadow: inset 0 2px 0 #39C5BB;
+      }
+
+      .tab-title {
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap; 
+        pointer-events: none; flex: 1;
+      }
+
+      .tab-close {
+        width: 18px; height: 18px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        opacity: 0; transition: opacity 0.15s, background 0.15s;
+        color: #99a; font-size: 11px;
+      }
+      .tab:hover .tab-close { opacity: 1; }
+      .tab-close:hover { background: rgba(255,255,255,0.18); color: #fff; }
+
+      .new-tab-btn {
+        width: 28px; height: 28px; border-radius: 50%; margin: 0 6px 3px 6px;
+        display: flex; align-items: center; justify-content: center;
+        color: #bbb; cursor: pointer; font-size: 17px; font-weight: 300;
+        -webkit-app-region: no-drag; transition: background 0.15s, color 0.15s;
+        flex-shrink: 0;
+      }
+      .new-tab-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+      .drag-region {
+        flex: 1;
+        height: 100%;
+        min-width: 20px;
+        -webkit-app-region: drag;
+      }
+
+      /* Window Controls */
+      .win-btn {
+        width: 46px; height: 38px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 12px; color: #aaa; cursor: pointer;
+        -webkit-app-region: no-drag;
+        transition: background 0.15s, color 0.15s;
+        flex-shrink: 0;
+      }
+      .win-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+      .win-btn.close:hover { background: #E81123; color: #fff; }
+
+      /* Nav Bar (44px) */
+      .nav-bar {
+        height: 44px; display: flex; align-items: center;
+        padding: 0 12px; gap: 8px;
+        background: #1f2328; border-top: 1px solid #32373f;
+        -webkit-app-region: no-drag; flex-shrink: 0;
+      }
+
+      .nav-btn {
+        background: transparent; border: none; outline: none;
+        width: 32px; height: 32px; border-radius: 6px;
+        display: flex; align-items: center; justify-content: center;
+        cursor: pointer; color: #aaa;
+        transition: background 0.15s, color 0.15s; flex-shrink: 0;
+      }
+      .nav-btn:hover { background: rgba(57,197,187,0.18); color: #39C5BB; }
+
+      .addr-wrap {
+        flex: 1; display: flex; align-items: center;
+        background: #2a2e33; border-radius: 20px;
+        padding: 0 14px; height: 32px;
+        border: 1px solid #3c424a; transition: border-color 0.2s, box-shadow 0.2s;
+        position: relative;
+      }
+      .addr-wrap:focus-within {
+        border-color: #39C5BB;
+        box-shadow: 0 0 0 2px rgba(57,197,187,0.2);
+        background: #22262b;
+      }
+
+      .addr-input {
+        flex: 1; background: transparent; border: none;
+        outline: none; color: #f0f4f8; font-size: 13.5px;
+        -webkit-app-region: no-drag; width: 100%;
+        font-family: inherit;
+      }
+
+      /* Hatsune Miku Negi (Pırasa) Button */
+      .miku-negi-btn {
+        width: 34px; height: 34px;
+        position: relative;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        display: flex; align-items: center; justify-content: center;
+        cursor: pointer;
+        background: transparent;
+      }
+      .miku-negi-btn:hover {
+        background: rgba(57, 197, 187, 0.15) !important;
+        transform: scale(1.15) rotate(-10deg);
+        filter: drop-shadow(0 0 8px #39C5BB) drop-shadow(0 0 12px rgba(16, 185, 129, 0.6));
+      }
+
+      /* Hatsune Miku V6 Heart Button */
+      .miku-v6-btn {
+        width: 34px; height: 34px;
+        position: relative;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        display: flex; align-items: center; justify-content: center;
+        cursor: pointer;
+        background: transparent;
+      }
+      .miku-v6-btn:hover, .miku-v6-btn.active {
+        background: rgba(57, 197, 187, 0.2) !important;
+        transform: scale(1.12);
+        filter: drop-shadow(0 0 10px #39C5BB) drop-shadow(0 0 16px rgba(255, 20, 147, 0.6));
+      }
+      .miku-v6-btn:active {
+        transform: scale(0.96);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="chrome">
+      <div class="tab-row">
+        <div class="tabs-container" id="tabsContainer">
+          <!-- Populated dynamically by ui.js -->
+        </div>
+        <div class="new-tab-btn" id="btnNewTab" title="Yeni Sekme (Ctrl+T)">+</div>
+        <div class="drag-region"></div>
+        <div class="win-btn" id="btnMin" title="Küçült">—</div>
+        <div class="win-btn" id="btnMax" title="Ekranı Kapla">⬜</div>
+        <div class="win-btn close" id="btnClose" title="Kapat (Alt+F4)">✕</div>
+      </div>
+      <div class="nav-bar">
+        <button class="nav-btn" id="btnBack" title="Geri (Alt+Sol)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </button>
+        <button class="nav-btn" id="btnForward" title="İleri (Alt+Sağ)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+        </button>
+        <button class="nav-btn" id="btnReload" title="Yenile (F5 / Ctrl+R)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+        </button>
+        <button class="nav-btn" id="btnHome" title="Ana Sayfa (Yeni Sekme)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+        </button>
+        <div class="addr-wrap">
+          <input type="text" class="addr-input" id="addrInput" placeholder="URL girin veya arama yapın... (Ctrl+L)" spellcheck="false" autocomplete="off" />
+        </div>
+        <!-- Hatsune Miku Iconic Negi (Pırasa) Button -->
+        <button class="nav-btn miku-negi-btn" id="btnExtensions" title="Eklentiler & Eklenti Mağazası">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="negiStalk" x1="0%" y1="100%" x2="50%" y2="0%">
+                <stop offset="0%" stop-color="#FFFFFF" />
+                <stop offset="60%" stop-color="#E2F7F2" />
+                <stop offset="100%" stop-color="#A7F3D0" />
+              </linearGradient>
+              <linearGradient id="negiLeaf1" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stop-color="#10B981" />
+                <stop offset="100%" stop-color="#39C5BB" />
+              </linearGradient>
+              <linearGradient id="negiLeaf2" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stop-color="#059669" />
+                <stop offset="100%" stop-color="#34D399" />
+              </linearGradient>
+            </defs>
+            <path d="M5.5 19.5 C4.8 18.8 4.8 17.7 5.5 17 L12 10.5 L14.5 13 L8 19.5 C7.3 20.2 6.2 20.2 5.5 19.5 Z"
+                  fill="url(#negiStalk)"
+                  stroke="#121417"
+                  stroke-width="0.8" />
+            <path d="M5.2 19.8 L4 21.5 M6 20.2 L5.5 22.2 M4.6 18.8 L3.2 20"
+                  stroke="#94A3B8"
+                  stroke-width="0.8"
+                  stroke-linecap="round" />
+            <path d="M11.2 11.3 L13.7 13.8"
+                  stroke="#34D399"
+                  stroke-width="1.2"
+                  stroke-linecap="round" />
+            <path d="M12 10.5 C12.5 8 15 4 20.5 3 C19.5 7 17.5 9.5 14.5 13 Z"
+                  fill="url(#negiLeaf1)"
+                  stroke="#121417"
+                  stroke-width="0.8" />
+            <path d="M13.2 9.3 C14 6.5 16 3.5 18.5 2.5 C17.8 5 16.5 7.5 13.2 9.3 Z"
+                  fill="url(#negiLeaf2)"
+                  stroke="#121417"
+                  stroke-width="0.6" />
+          </svg>
+        </button>
+        <!-- Hatsune Miku V6 Toka Bandı Heart Menu Button -->
+        <button class="nav-btn miku-v6-btn" id="btnMikuMenu" title="Miku Browser Menüsü">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="v6CyanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#55FFF0" />
+                <stop offset="100%" stop-color="#39C5BB" />
+              </linearGradient>
+              <linearGradient id="v6PinkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FF3388" />
+                <stop offset="100%" stop-color="#FF0055" />
+              </linearGradient>
+            </defs>
+            <path fill-rule="evenodd" clip-rule="evenodd"
+                  d="M12 21.2C11.6 20.8 4.2 14.5 2.2 9.8C0.8 6.4 2.4 2.8 6.2 2.5C8.8 2.3 10.8 3.6 12 5C13.2 3.6 15.2 2.3 17.8 2.5C21.6 2.8 23.2 6.4 21.8 9.8C19.8 14.5 12.4 20.8 12 21.2ZM12 16.5C12.3 16.1 17.5 11.4 18.8 8.2C19.6 6.2 18.5 4.8 16.8 4.6C15 4.4 13.4 5.6 12 7.2C10.6 5.6 9 4.4 7.2 4.6C5.5 4.8 4.4 6.2 5.2 8.2C6.5 11.4 11.7 16.1 12 16.5Z"
+                  fill="url(#v6CyanGrad)" />
+            <path d="M15 3.1L18.5 6.6C19.3 7.6 19.1 8.8 18.2 9.8L16.5 8.2C17 7.5 17.1 6.8 16.5 6L14 3.5L15 3.1Z"
+                  fill="url(#v6PinkGrad)" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <script src="./ui.js"></script>
+  </body>
+</html>

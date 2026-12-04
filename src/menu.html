@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="tr" style="background: transparent;">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Miku Menu</title>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    html, body {
+      background: transparent !important;
+      overflow: hidden;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      user-select: none;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    .miku-menu-box {
+      position: relative;
+      background: rgba(24, 27, 31, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(57, 197, 187, 0.45);
+      border-radius: 12px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85), 0 0 20px rgba(57, 197, 187, 0.25);
+      margin: 6px;
+      padding: 6px;
+      color: #d8e2ec;
+      width: calc(100% - 12px);
+      height: calc(100% - 12px);
+      display: flex;
+      flex-direction: column;
+      animation: popIn 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95) translateY(-4px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .menu-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 4px;
+    }
+    .menu-header-brand {
+      display: flex; align-items: center; gap: 8px;
+      font-weight: 700; font-size: 13.5px; color: #fff;
+    }
+    .menu-header-badge {
+      font-size: 10px; font-weight: 700;
+      padding: 2px 7px; border-radius: 10px;
+      background: linear-gradient(135deg, #39C5BB, #FF1493);
+      color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    }
+
+    .menu-divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.07);
+      margin: 3px 4px;
+    }
+
+    .menu-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      color: #c4cdd6;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+    .menu-item:hover {
+      background: rgba(57, 197, 187, 0.16);
+      color: #39C5BB;
+    }
+    .menu-item-left {
+      display: flex; align-items: center; gap: 9px;
+    }
+    .menu-item-icon {
+      width: 16px; height: 16px;
+      fill: currentColor;
+      flex-shrink: 0;
+      opacity: 0.9;
+    }
+    .menu-shortcut {
+      font-size: 11px;
+      color: #727b86;
+      font-family: inherit;
+    }
+    .menu-badge {
+      font-size: 10px; font-weight: 600;
+      padding: 1px 6px; border-radius: 8px;
+      background: rgba(57, 197, 187, 0.2);
+      color: #39C5BB;
+    }
+    .menu-badge.shield {
+      background: rgba(72, 255, 244, 0.2);
+      color: #48FFF4;
+      box-shadow: 0 0 6px rgba(57, 197, 187, 0.4);
+    }
+
+    /* Zoom Row */
+    .menu-zoom-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      color: #c4cdd6;
+    }
+    .menu-zoom-actions {
+      display: flex; align-items: center; gap: 4px;
+      background: #23272d; border-radius: 6px; padding: 2px 4px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .zoom-btn {
+      background: transparent; border: none; color: #c4cdd6;
+      width: 24px; height: 22px; border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 14px; font-weight: 600;
+      transition: background 0.12s, color 0.12s;
+    }
+    .zoom-btn:hover {
+      background: rgba(57, 197, 187, 0.2);
+      color: #39C5BB;
+    }
+    .zoom-text {
+      font-size: 11px; font-weight: 600; min-width: 40px; text-align: center;
+      color: #f0f4f8;
+    }
+
+    /* In-Menu Custom Modal Card */
+    .card-modal {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(18, 20, 24, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 99;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease;
+    }
+    .card-modal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .card-box {
+      background: #1c2026;
+      border: 1px solid rgba(57, 197, 187, 0.4);
+      border-radius: 12px;
+      padding: 20px 16px 16px 16px;
+      width: 100%;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.8), 0 0 16px rgba(57, 197, 187, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      animation: popIn 0.15s ease;
+    }
+    .card-icon-wrap {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: rgba(57, 197, 187, 0.15);
+      border: 1px solid rgba(57, 197, 187, 0.3);
+      display: flex; align-items: center; justify-content: center;
+      color: #39C5BB;
+      box-shadow: 0 0 12px rgba(57, 197, 187, 0.35);
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.2px;
+    }
+    .card-desc {
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: #b8c4d0;
+      white-space: pre-line;
+      text-align: center;
+    }
+    .card-btn {
+      background: linear-gradient(135deg, #39C5BB, #229c92);
+      border: none;
+      border-radius: 8px;
+      color: #0d1117;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 24px;
+      cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.12s;
+      margin-top: 4px;
+    }
+    .card-btn:hover {
+      transform: scale(1.04);
+      box-shadow: 0 0 12px rgba(57, 197, 187, 0.5);
+    }
+  </style>
+</head>
+<body>
+  <div class="miku-menu-box">
+    <!-- Header -->
+    <div class="menu-header">
+      <div class="menu-header-brand">
+        <!-- Mini Miku V6 Heart -->
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <defs>
+            <linearGradient id="popCyan" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#55FFF0" />
+              <stop offset="100%" stop-color="#39C5BB" />
+            </linearGradient>
+            <linearGradient id="popPink" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FF3388" />
+              <stop offset="100%" stop-color="#FF0055" />
+            </linearGradient>
+          </defs>
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M12 21.2C11.6 20.8 4.2 14.5 2.2 9.8C0.8 6.4 2.4 2.8 6.2 2.5C8.8 2.3 10.8 3.6 12 5C13.2 3.6 15.2 2.3 17.8 2.5C21.6 2.8 23.2 6.4 21.8 9.8C19.8 14.5 12.4 20.8 12 21.2ZM12 16.5C12.3 16.1 17.5 11.4 18.8 8.2C19.6 6.2 18.5 4.8 16.8 4.6C15 4.4 13.4 5.6 12 7.2C10.6 5.6 9 4.4 7.2 4.6C5.5 4.8 4.4 6.2 5.2 8.2C6.5 11.4 11.7 16.1 12 16.5Z" fill="url(#popCyan)"/>
+          <path d="M15 3.1L18.5 6.6C19.3 7.6 19.1 8.8 18.2 9.8L16.5 8.2C17 7.5 17.1 6.8 16.5 6L14 3.5L15 3.1Z" fill="url(#popPink)"/>
+        </svg>
+        <span>Miku Browser</span>
+      </div>
+    </div>
+
+    <!-- Items -->
+    <div class="menu-item" id="btnNewTab">
+      <div class="menu-item-left">
+        <svg class="menu-item-icon" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+        <span>Yeni Sekme</span>
+      </div>
+      <span class="menu-shortcut">Ctrl+T</span>
+    </div>
+
+    <div class="menu-item" id="btnDownloads">
+      <div class="menu-item-left">
+        <svg class="menu-item-icon" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+        <span>İndirilenler</span>
+      </div>
+      <span class="menu-shortcut">Ctrl+J</span>
+    </div>
+
+    <div class="menu-divider"></div>
+
+    <!-- Zoom Row -->
+    <div class="menu-zoom-row">
+      <span>Yakınlaştır</span>
+      <div class="menu-zoom-actions">
+        <button class="zoom-btn" id="btnZoomOut" title="Küçült">−</button>
+        <span class="zoom-text" id="zoomText">100%</span>
+        <button class="zoom-btn" id="btnZoomIn" title="Büyüt">+</button>
+        <button class="zoom-btn" id="btnFullscreen" title="Tam Ekran (F11)">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="menu-divider"></div>
+
+    <!-- Miku Negi Extensions Item -->
+    <div class="menu-item" id="btnExtensions">
+      <div class="menu-item-left">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path d="M5.5 19.5 C4.8 18.8 4.8 17.7 5.5 17 L12 10.5 L14.5 13 L8 19.5 C7.3 20.2 6.2 20.2 5.5 19.5 Z" fill="#FFFFFF" stroke="#39C5BB" stroke-width="0.8"/>
+          <path d="M12 10.5 C12.5 8 15 4 20.5 3 C19.5 7 17.5 9.5 14.5 13 Z" fill="#39C5BB"/>
+          <path d="M13.2 9.3 C14 6.5 16 3.5 18.5 2.5 C17.8 5 16.5 7.5 13.2 9.3 Z" fill="#34D399"/>
+        </svg>
+        <span>Eklentiler</span>
+      </div>
+      <span class="menu-badge">Yönet</span>
+    </div>
+
+    <div class="menu-item" id="btnShield">
+      <div class="menu-item-left">
+        <svg class="menu-item-icon" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+        <span>Miku Shield Koruma</span>
+      </div>
+      <span class="menu-badge shield" id="shieldBadge">Aktif</span>
+    </div>
+
+    <div class="menu-item" id="btnPrint">
+      <div class="menu-item-left">
+        <svg class="menu-item-icon" viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+        <span>Yazdır...</span>
+      </div>
+      <span class="menu-shortcut">Ctrl+P</span>
+    </div>
+
+    <div class="menu-divider"></div>
+
+    <div class="menu-item" id="btnAbout">
+      <div class="menu-item-left">
+        <svg class="menu-item-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+        <span>Miku Browser Hakkında</span>
+      </div>
+    </div>
+
+    <div class="menu-divider"></div>
+
+    <div class="menu-item" id="btnExit" style="color: #ff6b7b;">
+      <div class="menu-item-left">
+        <svg class="menu-item-icon" viewBox="0 0 24 24"><path d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5a2 2 0 0 0-2 2v4h2V5h14v14H5v-4H3v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/></svg>
+        <span>Çıkış</span>
+      </div>
+      <span class="menu-shortcut">Alt+F4</span>
+    </div>
+
+    <!-- In-Menu Info Card Modal (Never blocks, never gets stuck, perfectly sized) -->
+    <div class="card-modal" id="cardModal">
+      <div class="card-box">
+        <div class="card-icon-wrap" id="cardIcon"></div>
+        <div class="card-title" id="cardTitle"></div>
+        <div class="card-desc" id="cardDesc"></div>
+        <button class="card-btn" id="cardBtnOk">Tamam</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const { invoke } = window.__TAURI__.core;
+
+    const cardModal = document.getElementById('cardModal');
+    const cardIcon = document.getElementById('cardIcon');
+    const cardTitle = document.getElementById('cardTitle');
+    const cardDesc = document.getElementById('cardDesc');
+    const cardBtnOk = document.getElementById('cardBtnOk');
+
+    function showCard(iconSvg, title, desc) {
+      cardIcon.innerHTML = iconSvg;
+      cardTitle.textContent = title;
+      cardDesc.textContent = desc;
+      cardModal.classList.add('open');
+    }
+
+    function hideCard() {
+      cardModal.classList.remove('open');
+    }
+
+    cardBtnOk.addEventListener('click', hideCard);
+    cardModal.addEventListener('click', (e) => {
+      if (e.target === cardModal) hideCard();
+    });
+
+    async function updateShieldBadge() {
+      try {
+        const stats = await invoke('get_shield_stats');
+        const badge = document.getElementById('shieldBadge');
+        if (badge && typeof stats === 'number') {
+          badge.textContent = `Aktif (${stats})`;
+        }
+      } catch (_) {}
+    }
+    updateShieldBadge();
+    window.addEventListener('focus', updateShieldBadge);
+
+    function action(fn) {
+      return async () => {
+        try {
+          await fn();
+        } finally {
+          invoke('hide_miku_menu');
+        }
+      };
+    }
+
+    document.getElementById('btnNewTab').addEventListener('click', action(() => invoke('new_tab')));
+    document.getElementById('btnDownloads').addEventListener('click', action(() => invoke('open_downloads_folder')));
+    document.getElementById('btnExtensions').addEventListener('click', action(() => invoke('open_extensions_tab')));
+    document.getElementById('btnPrint').addEventListener('click', action(() => invoke('print_active_page')));
+    document.getElementById('btnExit').addEventListener('click', action(() => invoke('close_window')));
+
+    document.getElementById('btnShield').addEventListener('click', async (e) => {
+      e.stopPropagation();
+      let count = 0;
+      try {
+        count = await invoke('get_shield_stats');
+      } catch (_) {}
+
+      const shieldIcon = `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>`;
+
+      showCard(
+        shieldIcon,
+        "Miku Shield Koruma Sistemi",
+        `Durum: Aktif ve Güvende 🛡️\nEngellenen Reklam & Takipçi: ${count}\n\nWeb sayfalarındaki zararlı izleyiciler ve reklamlar yerel koruma motoru tarafından otomatik olarak engellenir.`
+      );
+    });
+
+    document.getElementById('btnAbout').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const mikuHeartIcon = `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 21.2C11.6 20.8 4.2 14.5 2.2 9.8C0.8 6.4 2.4 2.8 6.2 2.5C8.8 2.3 10.8 3.6 12 5C13.2 3.6 15.2 2.3 17.8 2.5C21.6 2.8 23.2 6.4 21.8 9.8C19.8 14.5 12.4 20.8 12 21.2Z"/></svg>`;
+
+      showCard(
+        mikuHeartIcon,
+        "Miku Browser",
+        "Sürüm 0.2.0 • Hatsune Miku Edition\n\nTauri v2 & WebView2 ile güçlendirilmiş hafif, hızlı ve modern bir web tarayıcısı.\n\nVocaloid ve Miku hayranları için sevgiyle geliştirildi 🩵"
+      );
+    });
+
+    // Zoom Management
+    const zoomSteps = [0.5, 0.67, 0.75, 0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0];
+    let curIdx = 5;
+
+    document.getElementById('btnZoomIn').addEventListener('click', () => {
+      if (curIdx < zoomSteps.length - 1) curIdx++;
+      const z = zoomSteps[curIdx];
+      document.getElementById('zoomText').textContent = `${Math.round(z * 100)}%`;
+      invoke('set_zoom_level', { zoom: z });
+    });
+
+    document.getElementById('btnZoomOut').addEventListener('click', () => {
+      if (curIdx > 0) curIdx--;
+      const z = zoomSteps[curIdx];
+      document.getElementById('zoomText').textContent = `${Math.round(z * 100)}%`;
+      invoke('set_zoom_level', { zoom: z });
+    });
+
+    document.getElementById('btnFullscreen').addEventListener('click', action(() => invoke('toggle_fullscreen_action')));
+
+    // Pressing ESC closes modal if open, otherwise closes menu
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (cardModal.classList.contains('open')) {
+          hideCard();
+          return;
+        }
+        invoke('hide_miku_menu');
+      }
+    });
+  </script>
+</body>
+</html>

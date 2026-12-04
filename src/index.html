@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="tr" style="background-color: #121417;">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#121417" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Yeni Sekme</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --miku-cyan: #39C5BB;
+        --miku-dark: #121417;
+        --glass-bg: rgba(26, 29, 33, 0.6);
+        --glass-border: rgba(255, 255, 255, 0.08);
+      }
+
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      html, body {
+        background-color: #121417 !important;
+      }
+
+      body {
+        background-color: var(--miku-dark);
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        color: #f0f4f8;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-image 0.5s ease;
+        overflow: hidden; /* Scrollbar'ı engelle */
+      }
+
+      /* Frosted Glass Overlay for readability if image is busy */
+      .bg-overlay {
+        position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+        background: radial-gradient(circle at center, transparent 0%, rgba(18, 20, 23, 0.8) 100%);
+        z-index: 1;
+        pointer-events: none;
+      }
+
+      .container {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        max-width: 700px;
+        padding: 40px;
+      }
+
+      .logo {
+        font-size: 56px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #39C5BB, #76E0D8);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        letter-spacing: -2px;
+        margin-bottom: 40px;
+        text-shadow: 0 4px 20px rgba(57, 197, 187, 0.2);
+      }
+
+      /* Big Search Bar */
+      .search-box {
+        width: 100%;
+        display: flex;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+        padding: 8px 16px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      }
+
+      .search-box:focus-within {
+        transform: scale(1.02);
+        box-shadow: 0 12px 48px rgba(57, 197, 187, 0.15);
+        border-color: rgba(57, 197, 187, 0.4);
+      }
+
+      .search-input {
+        flex: 1;
+        background: transparent;
+        border: none;
+        outline: none;
+        color: #fff;
+        font-size: 18px;
+        padding: 12px;
+      }
+
+      .search-input::placeholder {
+        color: rgba(255, 255, 255, 0.4);
+      }
+
+      .search-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        color: var(--miku-cyan);
+      }
+
+      /* Settings Button */
+      .settings-btn {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 10;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: var(--glass-bg);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        color: #ccc;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+      }
+      .settings-btn:hover {
+        background: rgba(57, 197, 187, 0.15);
+        color: var(--miku-cyan);
+        transform: rotate(45deg);
+      }
+
+      /* Settings Panel */
+      .settings-panel {
+        position: fixed;
+        right: -350px;
+        top: 0;
+        bottom: 0;
+        width: 320px;
+        background: rgba(18, 20, 23, 0.85);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border-left: 1px solid var(--glass-border);
+        z-index: 20;
+        padding: 32px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        transition: right 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        box-shadow: -8px 0 32px rgba(0,0,0,0.5);
+      }
+
+      .settings-panel.open {
+        right: 0;
+      }
+
+      .settings-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+      .settings-header h2 {
+        font-size: 20px;
+        font-weight: 600;
+        color: #fff;
+      }
+      .close-btn {
+        background: transparent;
+        border: none;
+        color: #ccc;
+        cursor: pointer;
+        font-size: 24px;
+        transition: color 0.2s;
+      }
+      .close-btn:hover { color: #E81123; }
+
+      .setting-group {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .setting-group label {
+        font-size: 13px;
+        color: #88929e;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 600;
+      }
+
+      select, input[type="text"] {
+        width: 100%;
+        background: rgba(0, 0, 0, 0.2);
+        border: 1px solid var(--glass-border);
+        border-radius: 8px;
+        padding: 10px 14px;
+        color: #fff;
+        font-size: 14px;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      select:focus, input[type="text"]:focus {
+        border-color: var(--miku-cyan);
+      }
+      select option {
+        background: var(--miku-dark);
+      }
+
+      .btn-primary {
+        background: var(--miku-cyan);
+        color: #000;
+        border: none;
+        padding: 10px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: opacity 0.2s;
+      }
+      .btn-primary:hover { opacity: 0.85; }
+
+    </style>
+  </head>
+  <body>
+    <div class="bg-overlay"></div>
+    
+    <div class="container">
+      <div class="logo">Miku Browser</div>
+      
+      <div class="search-box">
+        <div class="search-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </div>
+        <input type="text" id="mainSearch" class="search-input" placeholder="İnternette arama yapın veya URL girin" autocomplete="off" spellcheck="false" />
+      </div>
+    </div>
+
+    <button id="btnExtensionsPage" class="settings-btn" style="right: 80px;" title="Eklentiler" onclick="window.location.href='./extensions.html'">
+      <span style="font-size: 20px;">🧩</span>
+    </button>
+
+    <button id="btnOpenSettings" class="settings-btn" title="Kişiselleştir">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </button>
+
+    <div id="settingsPanel" class="settings-panel">
+      <div class="settings-header">
+        <h2>Kişiselleştirme</h2>
+        <button id="btnCloseSettings" class="close-btn">&times;</button>
+      </div>
+
+      <div class="setting-group">
+        <label>Arama Motoru</label>
+        <select id="engineSelect">
+          <option value="duckduckgo">DuckDuckGo</option>
+          <option value="google">Google</option>
+          <option value="bing">Bing</option>
+          <option value="brave">Brave Search</option>
+          <option value="yandex">Yandex</option>
+          <option value="ecosia">Ecosia</option>
+          <option value="custom">Özel (URL Girin)</option>
+        </select>
+        <input type="text" id="customUrlInput" placeholder="Örn: https://arama.com/?q=" style="display: none; margin-top: 8px;" />
+      </div>
+
+      <div class="setting-group">
+        <label>Arka Plan Görseli</label>
+        <input type="text" id="bgUrlInput" placeholder="Görsel URL'si (Boş = Karanlık)" />
+      </div>
+
+      <div style="flex: 1"></div>
+      <button id="btnSaveSettings" class="btn-primary">Kaydet ve Uygula</button>
+    </div>
+
+    <script src="./main.js"></script>
+  </body>
+</html>
